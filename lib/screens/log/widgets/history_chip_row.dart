@@ -129,7 +129,7 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
                   size: 13,
-                  color: Colors.white38,
+                  color: c.inkMuted,
                 ),
               ]),
             ),

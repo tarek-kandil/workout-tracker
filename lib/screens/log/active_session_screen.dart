@@ -1109,7 +1109,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
                   width: 36,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: ctx.colors.inkSubtle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

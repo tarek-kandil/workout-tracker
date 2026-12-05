@@ -61,13 +61,13 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
             children: [
               const Text('🏁', style: TextStyle(fontSize: 15)),
               const SizedBox(width: 7),
-              const Text(
+              Text(
                 'CHALLENGES',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.9,
-                  color: Colors.white,
+                  color: c.inkPrimary,
                 ),
               ),
               const Spacer(),
@@ -98,17 +98,17 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
                       color: c.inkSubtle,
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.add_rounded, size: 14, color: Colors.white),
-                      SizedBox(width: 3),
+                      Icon(Icons.add_rounded, size: 14, color: c.inkPrimary),
+                      const SizedBox(width: 3),
                       Text(
                         'New',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: c.inkPrimary,
                         ),
                       ),
                     ],
@@ -421,10 +421,10 @@ class _NeonRingChallengeCard extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: c.inkPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),

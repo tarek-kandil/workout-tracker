@@ -1346,7 +1346,7 @@ class _SegmentedBar extends StatelessWidget {
                                 ? FontWeight.w800
                                 : FontWeight.w600,
                             color: selectedIndex == i
-                                ? Colors.white
+                                ? c.inkPrimary
                                 : c.inkMuted,
                           ),
                         ),
@@ -1558,10 +1558,10 @@ class _PinnedGoalCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           '${_fmtW(goal.targetWeightKg)} kg × ${goal.targetReps}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                            color: c.inkPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -1984,10 +1984,10 @@ class _LiftRecordTile extends ConsumerWidget {
                                 : record.isBodyweightReps
                                     ? '${record.maxReps ?? 0} reps'
                                     : '${_fmtW(record.maxWeightKg)} kg',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: c.inkPrimary,
                             ),
                           ),
                         ],

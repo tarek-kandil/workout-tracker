@@ -40,13 +40,13 @@ class SupplementsHomeCard extends ConsumerWidget {
             children: [
               const Text('💊', style: TextStyle(fontSize: 15)),
               const SizedBox(width: 7),
-              const Text(
+              Text(
                 'SUPPLEMENTS',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.9,
-                  color: Colors.white,
+                  color: c.inkPrimary,
                 ),
               ),
               const Spacer(),
@@ -258,7 +258,7 @@ class _SupplementRow extends ConsumerWidget {
                       fontWeight: FontWeight.w700,
                       color: isDone
                           ? c.inkMuted
-                          : Colors.white,
+                          : c.inkPrimary,
                       decoration: isDone ? TextDecoration.lineThrough : null,
                       decorationColor: c.inkSubtle,
                     ),
