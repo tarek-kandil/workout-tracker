@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ Future<void> showCreateChallengeFlow(
   BuildContext context,
   WidgetRef ref,
 ) async {
+    final c = context.colors;
   final exercises =
       (await ref.read(exercisesProvider.future)).where((e) => !e.archived).toList();
   if (!context.mounted) return;
@@ -22,7 +24,7 @@ Future<void> showCreateChallengeFlow(
   final picked = await showModalBottomSheet<Exercise>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF141826),
+    backgroundColor: c.modalBg,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -212,6 +214,7 @@ class _ChallengeExercisePickerSheetState
   }
 
   Future<void> _promptCreateNew(BuildContext sheetCtx) async {
+    final c = context.colors;
     List<ExerciseMuscleSeed> assignments = [];
     ExerciseTrackingMode trackingMode = ExerciseTrackingMode.bodyweightReps;
     final name = _query.trim();
@@ -238,7 +241,7 @@ class _ChallengeExercisePickerSheetState
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -247,7 +250,7 @@ class _ChallengeExercisePickerSheetState
                     'Pick 1 primary muscle (required) and optional secondary muscles.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: c.inkMuted,
                     ),
                   )
                 else
@@ -291,7 +294,7 @@ class _ChallengeExercisePickerSheetState
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -346,6 +349,7 @@ class _ChallengeExercisePickerSheetState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final list = _filtered;
     final showCreate = _query.trim().isNotEmpty &&
         !widget.exercises
@@ -366,7 +370,7 @@ class _ChallengeExercisePickerSheetState
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: c.inkSubtle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -385,7 +389,7 @@ class _ChallengeExercisePickerSheetState
                 prefixIcon: const Icon(Icons.search, size: 18),
                 isDense: true,
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
+                fillColor: c.subtleFill,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -395,11 +399,11 @@ class _ChallengeExercisePickerSheetState
             const SizedBox(height: 8),
             if (showCreate)
               ListTile(
-                leading: const Icon(Icons.add_circle_rounded,
-                    color: Color(0xFF34D399)),
+                leading: Icon(Icons.add_circle_rounded,
+                    color: c.successFg),
                 title: Text('Create "${_query.trim()}"',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, color: Color(0xFF34D399))),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w800, color: c.successFg)),
                 subtitle: const Text('Assign muscles & tracking mode',
                     style: TextStyle(fontSize: 12)),
                 onTap: () => _promptCreateNew(sheetCtx),
@@ -416,7 +420,7 @@ class _ChallengeExercisePickerSheetState
                     subtitle: Text(ex.mode.shortLabel,
                         style: TextStyle(
                             fontSize: 11.5,
-                            color: Colors.white.withValues(alpha: 0.55))),
+                            color: c.inkMuted)),
                     trailing: const Icon(Icons.chevron_right_rounded, size: 18),
                     onTap: () => Navigator.pop(sheetCtx, ex),
                   );

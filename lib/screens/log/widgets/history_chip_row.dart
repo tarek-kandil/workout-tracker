@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../theme/app_theme.dart';
 import '../../../database/app_database.dart';
 import '../../../models/exercise_tracking_mode.dart';
 import '../../../utils/rir_conversion.dart';
@@ -37,7 +38,6 @@ class HistoryChipRow extends StatefulWidget {
 }
 
 class _HistoryChipRowState extends State<HistoryChipRow> {
-  static const _lastDoneHighlight = Color(0xFF34D399);
 
   int _tab = 0;
 
@@ -56,6 +56,7 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final tabs = _tabs;
     final hasHistory = tabs.isNotEmpty || widget.lastSets.isNotEmpty;
     final lastWasVariation =
@@ -91,13 +92,13 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(
                 color: lastWasVariation
-                    ? _lastDoneHighlight.withValues(alpha: 0.09)
-                    : Colors.white.withValues(alpha: 0.07),
+                    ? c.successFg.withValues(alpha: 0.09)
+                    : c.subtleFillStrong,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: lastWasVariation
-                      ? _lastDoneHighlight.withValues(alpha: 0.28)
-                      : Colors.white.withValues(alpha: 0.1),
+                      ? c.successFg.withValues(alpha: 0.28)
+                      : c.subtleBorder,
                 ),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -105,8 +106,8 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
                   Container(
                     width: 5,
                     height: 5,
-                    decoration: const BoxDecoration(
-                      color: _lastDoneHighlight,
+                    decoration: BoxDecoration(
+                      color: c.successFg,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -117,8 +118,8 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
                   style: TextStyle(
                     fontSize: 11,
                     color: lastWasVariation
-                        ? Colors.white.withValues(alpha: 0.85)
-                        : Colors.white60,
+                        ? c.inkPrimary
+                        : c.inkMuted,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -138,11 +139,11 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.08),
+              color: c.warningBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.amber.withValues(alpha: 0.25)),
+              border: Border.all(color: c.warningBorder),
             ),
-            child: Text('PR $prStr', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.amber)),
+            child: Text('PR $prStr', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c.warningFg)),
           ),
       ]),
       if (widget.expanded && hasHistory) ...[
@@ -150,7 +151,7 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: c.subtleFill,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -170,8 +171,8 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
-                          color: _lastDoneHighlight,
+                        decoration: BoxDecoration(
+                          color: c.successFg,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -185,8 +186,8 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
                         style: TextStyle(
                           fontSize: 10,
                           color: (tabs[0].isLastDone && tabs[0].isVariation)
-                              ? Colors.white70
-                              : Colors.white38,
+                              ? c.inkSecondary
+                              : c.inkSubtle,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -197,16 +198,16 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
-                          color: _lastDoneHighlight.withValues(alpha: 0.14),
+                          color: c.successFg.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
+                        child: Text(
                           'LAST',
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.4,
-                            color: _lastDoneHighlight,
+                            color: c.successFg,
                           ),
                         ),
                       ),
@@ -228,7 +229,6 @@ class _HistoryChipRowState extends State<HistoryChipRow> {
 
 /// Compact two-way switch: "Variant B · 25 Nov [LAST]" | "Ex A · 18 Nov".
 class _HistorySwitch extends StatelessWidget {
-  static const _lastDoneHighlight = Color(0xFF34D399);
 
   final List<ExerciseHistory> tabs;
   final int selected;
@@ -237,7 +237,7 @@ class _HistorySwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
@@ -251,17 +251,17 @@ class _HistorySwitch extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
                   color: i == selected
-                      ? accent.withValues(alpha: 0.18)
+                      ? c.accentBg
                       : (tabs[i].isLastDone
-                          ? _lastDoneHighlight.withValues(alpha: 0.06)
-                          : Colors.white.withValues(alpha: 0.04)),
+                          ? c.successFg.withValues(alpha: 0.06)
+                          : c.subtleFill),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: i == selected
-                        ? accent.withValues(alpha: 0.5)
+                        ? c.accentBorder
                         : (tabs[i].isLastDone
-                            ? _lastDoneHighlight.withValues(alpha: 0.26)
-                            : Colors.white.withValues(alpha: 0.08)),
+                            ? c.successFg.withValues(alpha: 0.26)
+                            : c.subtleBorder),
                   ),
                 ),
                 child: Row(
@@ -271,8 +271,8 @@ class _HistorySwitch extends StatelessWidget {
                       Container(
                         width: 5,
                         height: 5,
-                        decoration: const BoxDecoration(
-                          color: _lastDoneHighlight,
+                        decoration: BoxDecoration(
+                          color: c.successFg,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -289,10 +289,10 @@ class _HistorySwitch extends StatelessWidget {
                           fontWeight:
                               i == selected ? FontWeight.w700 : FontWeight.w600,
                           color: i == selected
-                              ? Colors.white
+                              ? c.inkPrimary
                               : (tabs[i].isLastDone
-                                  ? Colors.white.withValues(alpha: 0.80)
-                                  : Colors.white54),
+                                  ? c.inkSecondary
+                                  : c.inkMuted),
                         ),
                       ),
                     ),
@@ -302,16 +302,16 @@ class _HistorySwitch extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(
-                          color: _lastDoneHighlight.withValues(alpha: 0.15),
+                          color: c.successFg.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
+                        child: Text(
                           'LAST',
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.4,
-                            color: _lastDoneHighlight,
+                            color: c.successFg,
                           ),
                         ),
                       ),
@@ -333,6 +333,7 @@ class _SetsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final isTimed = trackingMode == ExerciseTrackingMode.timed;
     final showWeight = trackingMode == ExerciseTrackingMode.weightedReps;
     return Column(children: [
@@ -340,13 +341,13 @@ class _SetsTable extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(children: [
-            SizedBox(width: 46, child: Text('Set ${i + 1}', style: const TextStyle(fontSize: 10, color: Colors.white38))),
+            SizedBox(width: 46, child: Text('Set ${i + 1}', style: TextStyle(fontSize: 10, color: c.inkSubtle))),
             if (showWeight)
               Expanded(child: Text('${fmtW(sets[i].weightKg)} kg',
-                  style: const TextStyle(fontSize: 11, color: Colors.white60, fontWeight: FontWeight.w600))),
+                  style: TextStyle(fontSize: 11, color: c.inkMuted, fontWeight: FontWeight.w600))),
             Expanded(child: Text(
               isTimed ? fmtSec(sets[i].durationSeconds ?? 0) : '${showWeight ? '× ' : ''}${sets[i].reps} reps',
-              style: const TextStyle(fontSize: 11, color: Colors.white54),
+              style: TextStyle(fontSize: 11, color: c.inkMuted),
             )),
             if (effectiveRir(sets[i].rir, sets[i].rpe) != null)
               RirPill(rir: effectiveRir(sets[i].rir, sets[i].rpe)!),

@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/exercise_tracking_mode.dart';
@@ -19,6 +20,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final activeList =
         ref.watch(activeChallengesProvider).valueOrNull ?? const [];
     final completedList =
@@ -114,11 +116,11 @@ class ChallengeDetailScreen extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFBBF24)
+                              color: c.warningFg
                                   .withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(99),
                               border: Border.all(
-                                color: const Color(0xFFFBBF24)
+                                color: c.warningFg
                                     .withValues(alpha: 0.4),
                               ),
                             ),
@@ -126,10 +128,10 @@ class ChallengeDetailScreen extends ConsumerWidget {
                               data.conqueredCount == 1
                                   ? '🏅 1 Target Conquered'
                                   : '🏅 ×${data.conqueredCount} Conquered',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFFFBBF24),
+                                color: c.warningFg,
                               ),
                             ),
                           ),
@@ -147,7 +149,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
-                                color: Colors.white.withValues(alpha: 0.45),
+                                color: c.inkMuted,
                               ),
                             ),
                             Text(
@@ -188,7 +190,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
                       child: LinearProgressIndicator(
                         value: data.progressFraction,
                         minHeight: 8,
-                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        backgroundColor: c.subtleFillStrong,
                         valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                       ),
                     ),
@@ -202,7 +204,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
                                   showChallengeAttemptSheet(context, ref, data),
                               style: FilledButton.styleFrom(
                                 backgroundColor: accentColor,
-                                foregroundColor: const Color(0xFF082F49),
+                                foregroundColor: Colors.white,
                               ),
                               icon: Icon(
                                 data.mode == ExerciseTrackingMode.timed
@@ -240,13 +242,13 @@ class ChallengeDetailScreen extends ConsumerWidget {
               // ── Conquered Milestones ───────────────────────────────────────
               if (data.milestones.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                const Text(
+                Text(
                   'CONQUERED CHECKPOINTS',
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.1,
-                    color: Colors.white54,
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -260,19 +262,19 @@ class ChallengeDetailScreen extends ConsumerWidget {
                             horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color:
-                              const Color(0xFFFBBF24).withValues(alpha: 0.14),
+                              c.warningFg.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(0xFFFBBF24)
+                            color: c.warningFg
                                 .withValues(alpha: 0.35),
                           ),
                         ),
                         child: Text(
                           '🏅 ${_fmtMilestone(data.mode, m)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFFFBBF24),
+                            color: c.warningFg,
                           ),
                         ),
                       ),
@@ -284,11 +286,11 @@ class ChallengeDetailScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               Text(
                 'ATTEMPTS (${data.attempts.length})',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
-                  color: Colors.white54,
+                  color: c.inkMuted,
                 ),
               ),
               const SizedBox(height: 8),
@@ -299,7 +301,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
                     child: Text(
                       'No attempts logged yet — tap Log Attempt to start!',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: c.inkMuted,
                       ),
                     ),
                   ),
@@ -336,7 +338,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
                                   style: TextStyle(
                                     fontSize: 11,
                                     color:
-                                        Colors.white.withValues(alpha: 0.48),
+                                        c.inkMuted,
                                   ),
                                 ),
                               ],
@@ -347,23 +349,23 @@ class ChallengeDetailScreen extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF34D399)
+                                color: c.successFg
                                     .withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Target ✓',
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF34D399),
+                                  color: c.successFg,
                                 ),
                               ),
                             ),
                           IconButton(
                             icon: Icon(Icons.delete_outline,
                                 size: 18,
-                                color: Colors.white.withValues(alpha: 0.35)),
+                                color: c.inkSubtle),
                             visualDensity: VisualDensity.compact,
                             onPressed: () async {
                               await ref

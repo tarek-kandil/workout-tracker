@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ class ActiveProgramCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final programAsync = ref.watch(activeProgramProvider);
     final phasesAsync = ref.watch(activePhasesProvider);
     final weekAsync = ref.watch(currentProgramWeekProvider);
@@ -56,9 +58,6 @@ class ActiveProgramCard extends ConsumerWidget {
           child: LiquidGlassContainer(
           borderRadius: 22,
           blurSigma: 18,
-          tintColor: Theme.of(context).brightness == Brightness.dark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.white.withValues(alpha: 0.78),
           padding: EdgeInsets.zero,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +98,7 @@ class ActiveProgramCard extends ConsumerWidget {
                             color: primary.withValues(alpha: 0.22),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
+                              color: c.inkSubtle,
                               width: 0.8,
                             ),
                           ),
@@ -108,7 +107,7 @@ class ActiveProgramCard extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white.withValues(alpha: 0.9),
+                              color: c.inkPrimary,
                             ),
                           ),
                         ),
@@ -122,7 +121,7 @@ class ActiveProgramCard extends ConsumerWidget {
                               .bodySmall
                               ?.copyWith(
                                   color:
-                                      Colors.white.withValues(alpha: 0.55))),
+                                      c.inkMuted)),
                     ],
                     const SizedBox(height: 12),
                     Row(

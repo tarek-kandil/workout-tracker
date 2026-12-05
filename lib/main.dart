@@ -207,11 +207,9 @@ class WorkoutTrackerApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Workout Tracker',
       debugShowCheckedModeBanner: false,
-      theme: AppThemeData.light(themeState.palette),
-      darkTheme: AppThemeData.dark(themeState.palette),
-      themeMode: themeState.brightness == Brightness.dark
-          ? ThemeMode.dark
-          : ThemeMode.light,
+      theme: AppThemeData.light(themeState.palette, themeState.lightSurface),
+      darkTheme: AppThemeData.dark(themeState.palette, themeState.darkSurface),
+      themeMode: themeState.themeMode,
       home: const _AppStartup(),
       routes: {
         '/program-setup': (_) => const ProgramListScreen(autoPromptCreate: true),

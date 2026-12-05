@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/home_providers.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/liquid_glass_container.dart';
 
@@ -40,6 +41,8 @@ class _ProgressiveOverloadDetailScreenState
 
   Widget _buildContent(
       BuildContext context, ProgressiveOverloadSummary summary) {
+    final c = context.colors;
+    final baselineFg = c.readableTint(const Color(0xFFA78BFA));
     final items = _filter == null
         ? summary.items
         : summary.items.where((i) => i.bucket == _filter).toList();
@@ -51,21 +54,20 @@ class _ProgressiveOverloadDetailScreenState
         LiquidGlassContainer(
           borderRadius: 18,
           blurSigma: 10,
-          tintColor: Colors.white.withValues(alpha: 0.07),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'LAST 7 DAYS SUMMARY',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.1,
-                        color: Colors.white54,
+                        color: c.inkMuted,
                       ),
                     ),
                   ),
@@ -76,19 +78,19 @@ class _ProgressiveOverloadDetailScreenState
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF818CF8).withValues(alpha: 0.16),
+                        color: const Color(0xFFA78BFA)
+                            .withValues(alpha: c.isDark ? 0.16 : 0.12),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color:
-                              const Color(0xFF818CF8).withValues(alpha: 0.35),
+                          color: baselineFg.withValues(alpha: 0.35),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Baseline Week',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF818CF8),
+                          color: baselineFg,
                         ),
                       ),
                     ),
@@ -102,10 +104,11 @@ class _ProgressiveOverloadDetailScreenState
                   children: [
                     Text(
                       '${summary.overloadRatePct}%',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -1,
+                        color: c.inkPrimary,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -115,7 +118,7 @@ class _ProgressiveOverloadDetailScreenState
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.65),
+                          color: c.inkSecondary,
                         ),
                       ),
                     ),
@@ -129,9 +132,10 @@ class _ProgressiveOverloadDetailScreenState
                       summary.firstTimeCount > 0
                           ? '${summary.firstTimeCount} baseline exercise${summary.firstTimeCount == 1 ? '' : 's'} logged'
                           : 'No workouts logged this week',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
+                        color: c.inkPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -141,7 +145,7 @@ class _ProgressiveOverloadDetailScreenState
                           : 'Complete a session to track weight & rep overload',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: c.inkMuted,
                       ),
                     ),
                   ],
@@ -154,33 +158,33 @@ class _ProgressiveOverloadDetailScreenState
                 children: [
                   _FilterChip(
                     label: 'All (${summary.items.length})',
-                    color: Colors.white,
+                    color: c.inkPrimary,
                     selected: _filter == null,
                     onTap: () => setState(() => _filter = null),
                   ),
                   _FilterChip(
                     label: '↑ Weight Up (${summary.weightUpCount})',
-                    color: const Color(0xFF34D399),
+                    color: c.successFg,
                     selected: _filter == OverloadBucket.weightUp,
                     onTap: () =>
                         setState(() => _filter = OverloadBucket.weightUp),
                   ),
                   _FilterChip(
                     label: '↑ Reps/Time Up (${summary.repsOrTimeUpCount})',
-                    color: const Color(0xFF38BDF8),
+                    color: c.accentInk,
                     selected: _filter == OverloadBucket.repsOrTimeUp,
                     onTap: () =>
                         setState(() => _filter = OverloadBucket.repsOrTimeUp),
                   ),
                   _FilterChip(
                     label: '= Held (${summary.heldCount})',
-                    color: const Color(0xFF818CF8),
+                    color: c.inkSecondary,
                     selected: _filter == OverloadBucket.held,
                     onTap: () => setState(() => _filter = OverloadBucket.held),
                   ),
                   _FilterChip(
                     label: '↓ Dropped (${summary.droppedCount})',
-                    color: const Color(0xFFFBBF24),
+                    color: c.warningFg,
                     selected: _filter == OverloadBucket.dropped,
                     onTap: () =>
                         setState(() => _filter = OverloadBucket.dropped),
@@ -188,7 +192,7 @@ class _ProgressiveOverloadDetailScreenState
                   if (summary.firstTimeCount > 0)
                     _FilterChip(
                       label: 'Baseline (${summary.firstTimeCount})',
-                      color: const Color(0xFFA78BFA),
+                      color: baselineFg,
                       selected: _filter == OverloadBucket.firstTime,
                       onTap: () =>
                           setState(() => _filter = OverloadBucket.firstTime),
@@ -208,7 +212,7 @@ class _ProgressiveOverloadDetailScreenState
                 'No exercises in this category this week.',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: c.inkMuted,
                 ),
               ),
             ),
@@ -238,6 +242,7 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -245,13 +250,13 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: selected
-              ? color.withValues(alpha: 0.24)
-              : Colors.white.withValues(alpha: 0.05),
+              ? color.withValues(alpha: c.isDark ? 0.22 : 0.14)
+              : c.subtleFill,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: selected
-                ? color.withValues(alpha: 0.7)
-                : Colors.white.withValues(alpha: 0.12),
+                ? color.withValues(alpha: c.isDark ? 0.65 : 0.45)
+                : c.subtleBorder,
             width: selected ? 1.4 : 1.0,
           ),
         ),
@@ -260,7 +265,7 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            color: selected ? color : Colors.white.withValues(alpha: 0.65),
+            color: selected ? color : c.inkSecondary,
           ),
         ),
       ),
@@ -274,30 +279,38 @@ class _ExerciseOverloadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color accent, Color bgTint, String tag) = switch (item.bucket) {
+    final c = context.colors;
+    final baselineFg = c.readableTint(const Color(0xFFA78BFA));
+    final (Color accent, Color bgTint, Color borderTint, String tag) =
+        switch (item.bucket) {
       OverloadBucket.weightUp => (
-          const Color(0xFF34D399),
-          const Color(0xFF064E3B),
+          c.successFg,
+          c.successBg,
+          c.successBorder,
           '↑ WEIGHT'
         ),
       OverloadBucket.repsOrTimeUp => (
-          const Color(0xFF38BDF8),
-          const Color(0xFF0C4A6E),
+          c.accentInk,
+          c.accentBg,
+          c.accentBorder,
           item.exercise.isTimed ? '↑ TIME' : '↑ REPS'
         ),
       OverloadBucket.held => (
-          const Color(0xFF818CF8),
-          const Color(0xFF1E1B4B),
+          c.inkSecondary,
+          c.subtleFillStrong,
+          c.subtleBorder,
           'HOLD'
         ),
       OverloadBucket.dropped => (
-          const Color(0xFFFBBF24),
-          const Color(0xFF451A03),
+          c.warningFg,
+          c.warningBg,
+          c.warningBorder,
           '↓ DROPPED'
         ),
       OverloadBucket.firstTime => (
-          const Color(0xFFA78BFA),
-          const Color(0xFF2E1065),
+          baselineFg,
+          const Color(0xFFA78BFA).withValues(alpha: c.isDark ? 0.16 : 0.12),
+          baselineFg.withValues(alpha: 0.35),
           'BASE'
         ),
     };
@@ -305,7 +318,6 @@ class _ExerciseOverloadTile extends StatelessWidget {
     return LiquidGlassContainer(
       borderRadius: 16,
       blurSigma: 8,
-      tintColor: Colors.white.withValues(alpha: 0.06),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,9 +327,10 @@ class _ExerciseOverloadTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.exercise.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
+                    color: c.inkPrimary,
                   ),
                 ),
               ),
@@ -326,9 +339,9 @@ class _ExerciseOverloadTile extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 6, vertical: 3.5),
                 decoration: BoxDecoration(
-                  color: bgTint.withValues(alpha: 0.6),
+                  color: bgTint,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: accent.withValues(alpha: 0.4)),
+                  border: Border.all(color: borderTint),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -337,7 +350,7 @@ class _ExerciseOverloadTile extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 5, vertical: 1.5),
                       decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.22),
+                        color: accent.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -353,10 +366,10 @@ class _ExerciseOverloadTile extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       item.deltaLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: c.inkPrimary,
                       ),
                     ),
                   ],
@@ -380,7 +393,7 @@ class _ExerciseOverloadTile extends StatelessWidget {
                 _SetComparisonBox(
                   label: 'PREVIOUS ROTATION',
                   value: item.previousSummary!,
-                  accentColor: Colors.white54,
+                  accentColor: c.inkMuted,
                   highlight: false,
                 ),
               const Spacer(),
@@ -409,17 +422,16 @@ class _SetComparisonBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: highlight
-            ? accentColor.withValues(alpha: 0.12)
-            : Colors.white.withValues(alpha: 0.04),
+        color: highlight ? accentColor.withValues(alpha: 0.12) : c.subtleFill,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: highlight
               ? accentColor.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.08),
+              : c.subtleBorder,
         ),
       ),
       child: Column(
@@ -431,7 +443,7 @@ class _SetComparisonBox extends StatelessWidget {
               fontSize: 8.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
-              color: Colors.white.withValues(alpha: 0.42),
+              color: c.inkMuted,
             ),
           ),
           const SizedBox(height: 2),
@@ -440,7 +452,7 @@ class _SetComparisonBox extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: highlight ? Colors.white : Colors.white70,
+              color: highlight ? c.inkPrimary : c.inkSecondary,
             ),
           ),
         ],
@@ -455,22 +467,25 @@ class _VsWeek1Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final isUp = pct >= 0;
-    final color = isUp ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
+    final fg = isUp ? c.successFg : c.warningFg;
+    final bg = isUp ? c.successBg : c.warningBg;
+    final border = isUp ? c.successBorder : c.warningBorder;
     final sign = isUp ? '+' : '';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: bg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.32)),
+        border: Border.all(color: border),
       ),
       child: Text(
         '$sign${pct.toStringAsFixed(1)}% vs W1',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w800,
-          color: color,
+          color: fg,
         ),
       ),
     );

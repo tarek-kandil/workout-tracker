@@ -9,6 +9,7 @@ import '../../../providers/exercise_providers.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/exercise_deduplicator.dart';
 import '../../settings/widgets/muscle_assignment_sheet.dart';
+import '../../../theme/app_theme.dart';
 
 class ExerciseLibrarySheet extends ConsumerStatefulWidget {
   final String title;
@@ -99,12 +100,12 @@ class _ExerciseLibrarySheetState extends ConsumerState<ExerciseLibrarySheet> {
       initialChildSize: 0.75, minChildSize: 0.5, maxChildSize: 0.95, expand: false,
       builder: (ctx, scroll) => Container(
         decoration: BoxDecoration(
-          color: Theme.of(ctx).colorScheme.surface,
+          color: context.colors.modalBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(children: [
           const SizedBox(height: 10),
-          Container(width: 36, height: 3, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+          Container(width: 36, height: 3, decoration: BoxDecoration(color: context.colors.inkSubtle, borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: 12),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
@@ -117,7 +118,7 @@ class _ExerciseLibrarySheetState extends ConsumerState<ExerciseLibrarySheet> {
                 hintText: 'Search exercises...',
                 prefixIcon: const Icon(Icons.search, size: 18),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.07),
+                fillColor: context.colors.subtleFillStrong,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
               ),
@@ -131,7 +132,7 @@ class _ExerciseLibrarySheetState extends ConsumerState<ExerciseLibrarySheet> {
                 : ListView(controller: scroll, children: [
                     if (showCreate)
                       ListTile(
-                        leading: Icon(Icons.add_circle_outline, color: Theme.of(context).colorScheme.primary),
+                        leading: Icon(Icons.add_circle_outline, color: context.colors.accentInk),
                         title: Text('Create "$_query"', style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: const Text('Add to exercise library'),
                         onTap: () => _createAndSelect(_query),
@@ -163,19 +164,19 @@ class _UnmappedPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFF59E0B);
+    final c = context.colors;
     return Semantics(
       label: 'This exercise will not count toward muscle volume until assigned.',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: amber.withValues(alpha: 0.12),
+          color: c.warningBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: amber.withValues(alpha: 0.3)),
+          border: Border.all(color: c.warningBorder),
         ),
-        child: const Text(
+        child: Text(
           'Unmapped',
-          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: amber),
+          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: c.warningFg),
         ),
       ),
     );

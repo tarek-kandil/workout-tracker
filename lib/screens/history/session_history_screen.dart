@@ -6,6 +6,7 @@ import '../../providers/database_provider.dart';
 import '../../providers/home_providers.dart';
 import '../../providers/next_workout_provider.dart';
 import '../../providers/session_providers.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/rir_conversion.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_route.dart';
@@ -16,6 +17,7 @@ class SessionHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final sessionsAsync = ref.watch(sessionHistoryProvider);
     final statsAsync = ref.watch(allSessionStatsProvider);
 
@@ -33,10 +35,7 @@ class SessionHistoryScreen extends ConsumerWidget {
                   child: Text(
                     'No sessions logged yet.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.4),
+                          color: c.inkMuted,
                         ),
                   ),
                 );
@@ -144,7 +143,7 @@ class _WeekHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
       child: Row(
@@ -153,7 +152,7 @@ class _WeekHeader extends StatelessWidget {
             width: 3,
             height: 14,
             decoration: BoxDecoration(
-              color: accent,
+              color: c.accent,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -161,7 +160,7 @@ class _WeekHeader extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: accent,
+                  color: c.accentInk,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
                 ),
@@ -203,8 +202,8 @@ class _SessionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final session = entry.session;
-    final cs = Theme.of(context).colorScheme;
 
     final parts = <String>[];
     if (entry.programName != null) {
@@ -227,10 +226,10 @@ class _SessionTile extends ConsumerWidget {
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 20),
           decoration: BoxDecoration(
-            color: cs.error.withValues(alpha: 0.15),
+            color: c.dangerBg,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Icon(Icons.delete_outline, color: cs.error),
+          child: Icon(Icons.delete_outline, color: c.dangerFg),
         ),
         child: Material(
           color: Colors.transparent,
@@ -241,9 +240,9 @@ class _SessionTile extends ConsumerWidget {
             borderRadius: BorderRadius.circular(16),
             child: Container(
               decoration: BoxDecoration(
-                color: cs.surface.withValues(alpha: 0.45),
+                color: c.cardFill,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: cs.outline.withValues(alpha: 0.12)),
+                border: Border.all(color: c.cardBorder),
               ),
               child: Column(
                 children: [
@@ -261,8 +260,10 @@ class _SessionTile extends ConsumerWidget {
                             children: [
                               Text(
                                 session.workoutName,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: 14),
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    color: c.inkPrimary),
                                 overflow: TextOverflow.ellipsis,
                               ),
                               if (subtitle != null)
@@ -272,8 +273,7 @@ class _SessionTile extends ConsumerWidget {
                                       .textTheme
                                       .bodySmall
                                       ?.copyWith(
-                                        color: cs.onSurface
-                                            .withValues(alpha: 0.45),
+                                        color: c.inkMuted,
                                         fontSize: 10,
                                       ),
                                 ),
@@ -308,15 +308,12 @@ class _DateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const indigo = Color(0xFF6366F1);
+    final c = context.colors;
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    final bg = isMostRecent
-        ? indigo.withValues(alpha: 0.25)
-        : Colors.white.withValues(alpha: 0.08);
-    final fgStrong = isMostRecent ? indigo : Colors.white;
-    final fgDim = isMostRecent
-        ? indigo.withValues(alpha: 0.7)
-        : Colors.white.withValues(alpha: 0.45);
+    final bg = isMostRecent ? c.accentBg : c.subtleFillStrong;
+    final fgStrong = isMostRecent ? c.accentInk : c.inkPrimary;
+    final fgDim =
+        isMostRecent ? c.accentInk.withValues(alpha: 0.75) : c.inkMuted;
 
     return Container(
       width: 44,
@@ -324,6 +321,7 @@ class _DateBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(10),
+        border: isMostRecent ? Border.all(color: c.accentBorder) : null,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -349,18 +347,18 @@ class _PrChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const indigo = Color(0xFF6366F1);
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: indigo.withValues(alpha: 0.18),
+        color: c.accentBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: indigo.withValues(alpha: 0.35)),
+        border: Border.all(color: c.accentBorder),
       ),
       child: Text(
         '🏆 $prCount PR${prCount > 1 ? 's' : ''}',
-        style: const TextStyle(
-            fontSize: 11, fontWeight: FontWeight.w600, color: indigo),
+        style: TextStyle(
+            fontSize: 11, fontWeight: FontWeight.w600, color: c.accentInk),
       ),
     );
   }
@@ -390,12 +388,13 @@ class _StatsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final delta = _delta();
     final deltaColor = delta == null
         ? null
         : delta.startsWith('↑')
-            ? const Color(0xFF34C759)
-            : const Color(0xFFFF453A);
+            ? c.successFg
+            : c.dangerFg;
 
     final cols = <Widget>[
       _StatCol(
@@ -418,7 +417,10 @@ class _StatsStrip extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
       child: Container(
-        color: const Color.fromRGBO(0, 0, 0, 0.18),
+        decoration: BoxDecoration(
+          color: c.subtleFill,
+          border: Border(top: BorderSide(color: c.divider)),
+        ),
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(children: cols),
       ),
@@ -436,6 +438,7 @@ class _StatCol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Expanded(
       child: Column(
         children: [
@@ -444,13 +447,16 @@ class _StatCol extends StatelessWidget {
             style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.4),
+                color: c.inkMuted,
                 letterSpacing: 0.5),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: c.inkPrimary),
           ),
           if (sub != null)
             Text(
@@ -458,7 +464,7 @@ class _StatCol extends StatelessWidget {
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: subColor ?? Colors.white),
+                  color: subColor ?? c.inkPrimary),
             ),
         ],
       ),
@@ -471,7 +477,7 @@ class _VertDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-        width: 1, height: 36, color: Colors.white.withValues(alpha: 0.1));
+    final c = context.colors;
+    return Container(width: 1, height: 36, color: c.divider);
   }
 }

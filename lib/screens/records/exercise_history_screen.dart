@@ -6,6 +6,7 @@ import '../../models/personal_record_entry.dart';
 import '../../models/weight_history_point.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/session_providers.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/liquid_glass_container.dart';
 import '../../widgets/vibrant_text.dart';
@@ -130,6 +131,7 @@ class _ExerciseHistoryScreenState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final pr = widget.record;
 
     return Scaffold(
@@ -140,7 +142,7 @@ class _ExerciseHistoryScreenState
             IconButton(
               icon: Icon(
                 _goalKg != null ? Icons.flag : Icons.flag_outlined,
-                color: _goalKg != null ? Colors.green : null,
+                color: _goalKg != null ? c.successFg : null,
               ),
               tooltip: 'Set Goal',
               onPressed: _showGoalDialog,
@@ -170,19 +172,19 @@ class _ExerciseHistoryScreenState
                               final s = sec % 60;
                               return '$m:${s.toString().padLeft(2, '0')}';
                             }(),
-                            accent: Theme.of(context).colorScheme.primary,
+                            accent: c.accentInk,
                           )
                         else if (pr.isBodyweightReps)
                           _StatBox(
                             label: 'Rep PR',
                             value: '${pr.maxReps ?? 0} reps',
-                            accent: Theme.of(context).colorScheme.primary,
+                            accent: c.accentInk,
                           )
                         else ...[
                           _StatBox(
                             label: 'PR',
                             value: '${_fmtW(pr.maxWeightKg)} kg',
-                            accent: Theme.of(context).colorScheme.primary,
+                            accent: c.accentInk,
                           ),
                           const SizedBox(width: 12),
                           _StatBox(
@@ -194,7 +196,7 @@ class _ExerciseHistoryScreenState
                             _StatBox(
                               label: 'Goal ($_goalReps reps)',
                               value: '${_fmtW(_goalKg!)} kg',
-                              accent: Colors.green,
+                              accent: c.successFg,
                             ),
                           ],
                         ],
@@ -238,8 +240,13 @@ class _ExerciseHistoryScreenState
 
                 // ── Session history list ──────────────────────────────────
                 if (_history.isEmpty)
-                  const SliverFillRemaining(
-                    child: Center(child: Text('No weight history yet.')),
+                  SliverFillRemaining(
+                    child: Center(
+                      child: Text(
+                        'No weight history yet.',
+                        style: TextStyle(color: c.inkMuted),
+                      ),
+                    ),
                   )
                 else ...[
                   SliverToBoxAdapter(
@@ -251,7 +258,7 @@ class _ExerciseHistoryScreenState
                             width: 3,
                             height: 14,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary,
+                              color: c.accent,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -262,8 +269,7 @@ class _ExerciseHistoryScreenState
                                 .textTheme
                                 .labelMedium
                                 ?.copyWith(
-                                  color:
-                                      Theme.of(context).colorScheme.primary,
+                                  color: c.accentInk,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 1.0,
                                 ),
@@ -311,7 +317,7 @@ class _ProgressChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     final spots = history
         .asMap()
         .entries
@@ -331,7 +337,7 @@ class _ProgressChart extends StatelessWidget {
       // PR line
       HorizontalLine(
         y: prKg,
-        color: primary.withValues(alpha: 0.8),
+        color: c.accent.withValues(alpha: 0.8),
         strokeWidth: 1.5,
         dashArray: [6, 4],
         label: HorizontalLineLabel(
@@ -340,7 +346,7 @@ class _ProgressChart extends StatelessWidget {
           padding: const EdgeInsets.only(right: 4, bottom: 2),
           labelResolver: (_) => 'PR  ${_fmtW(prKg)} kg',
           style: TextStyle(
-            color: primary,
+            color: c.accentInk,
             fontSize: 10,
             fontWeight: FontWeight.w700,
           ),
@@ -350,7 +356,7 @@ class _ProgressChart extends StatelessWidget {
       if (goalKg != null)
         HorizontalLine(
           y: goalKg!,
-          color: Colors.green.withValues(alpha: 0.8),
+          color: c.successFg.withValues(alpha: 0.8),
           strokeWidth: 1.5,
           dashArray: [6, 4],
           label: HorizontalLineLabel(
@@ -358,8 +364,8 @@ class _ProgressChart extends StatelessWidget {
             alignment: Alignment.topLeft,
             padding: const EdgeInsets.only(left: 4, bottom: 2),
             labelResolver: (_) => 'Goal  ${_fmtW(goalKg!)} kg',
-            style: const TextStyle(
-              color: Colors.green,
+            style: TextStyle(
+              color: c.successFg,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -376,7 +382,7 @@ class _ProgressChart extends StatelessWidget {
           show: true,
           drawVerticalLine: false,
           getDrawingHorizontalLine: (_) => FlLine(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: c.divider,
             strokeWidth: 1,
           ),
         ),
@@ -394,7 +400,7 @@ class _ProgressChart extends StatelessWidget {
                 '${v.toInt()}',
                 style: TextStyle(
                   fontSize: 10,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: c.inkMuted,
                 ),
               ),
             ),
@@ -421,7 +427,7 @@ class _ProgressChart extends StatelessWidget {
                     '${months[d.month - 1]} ${d.day}',
                     style: TextStyle(
                       fontSize: 9,
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: c.inkMuted,
                     ),
                   ),
                 );
@@ -434,7 +440,7 @@ class _ProgressChart extends StatelessWidget {
             spots: spots,
             isCurved: true,
             curveSmoothness: 0.3,
-            color: primary,
+            color: c.accent,
             barWidth: 2.5,
             dotData: FlDotData(
               show: true,
@@ -442,10 +448,10 @@ class _ProgressChart extends StatelessWidget {
                 final isPR = history[index].maxWeightKg >= prKg;
                 return FlDotCirclePainter(
                   radius: isPR ? 5.5 : 3,
-                  color: isPR ? primary : primary.withValues(alpha: 0.7),
+                  color: isPR ? c.accent : c.accent.withValues(alpha: 0.7),
                   strokeWidth: isPR ? 2.5 : 0,
                   strokeColor: isPR
-                      ? Colors.white.withValues(alpha: 0.6)
+                      ? c.inkPrimary.withValues(alpha: 0.55)
                       : Colors.transparent,
                 );
               },
@@ -456,8 +462,8 @@ class _ProgressChart extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  primary.withValues(alpha: 0.18),
-                  primary.withValues(alpha: 0.0),
+                  c.accent.withValues(alpha: 0.18),
+                  c.accent.withValues(alpha: 0.0),
                 ],
               ),
             ),
@@ -478,7 +484,8 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = accent ?? Colors.white;
+    final c = context.colors;
+    final color = accent ?? c.inkPrimary;
     return Expanded(
       child: LiquidGlassContainer(
         borderRadius: 16,
@@ -490,7 +497,7 @@ class _StatBox extends StatelessWidget {
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: c.inkMuted,
                   ),
             ),
             const SizedBox(height: 4),
@@ -518,6 +525,7 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
@@ -526,18 +534,15 @@ class _HistoryTile extends StatelessWidget {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final dateStr =
         '${days[d.weekday - 1]}, ${d.day} ${months[d.month - 1]} ${d.year}';
-    final primary = Theme.of(context).colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0x26000000),
+          color: c.cardFill,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isPR
-                ? primary.withValues(alpha: 0.3)
-                : Colors.white.withValues(alpha: 0.07),
+            color: isPR ? c.accentBorder : c.cardBorder,
           ),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -545,20 +550,18 @@ class _HistoryTile extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 14,
-              backgroundColor: isPR
-                  ? primary.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.06),
+              backgroundColor: isPR ? c.accentBg : c.subtleFill,
               child: Icon(
                 isPR ? Icons.emoji_events : Icons.fitness_center,
                 size: 14,
-                color: isPR ? primary : Colors.white.withValues(alpha: 0.4),
+                color: isPR ? c.accentInk : c.inkMuted,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(dateStr,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: c.inkSecondary,
                       )),
             ),
             if (isPR)
@@ -566,21 +569,21 @@ class _HistoryTile extends StatelessWidget {
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: primary.withValues(alpha: 0.15),
+                  color: c.accentBg,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text('PR',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      color: primary,
+                      color: c.accentInk,
                     )),
               ),
             Text(
               '${_fmtW(point.maxWeightKg)} kg',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: isPR ? primary : Colors.white.withValues(alpha: 0.85),
+                    color: isPR ? c.accentInk : c.inkSecondary,
                   ),
             ),
           ],
@@ -628,7 +631,7 @@ class _RepMaxTableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     return LiquidGlassContainer(
       borderRadius: 18,
       blurSigma: 10,
@@ -638,7 +641,7 @@ class _RepMaxTableCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.calculate_outlined, size: 16, color: primary),
+              Icon(Icons.calculate_outlined, size: 16, color: c.accentInk),
               const SizedBox(width: 6),
               Text(
                 'REP-MAX & WORKING WEIGHTS',
@@ -646,7 +649,7 @@ class _RepMaxTableCard extends StatelessWidget {
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.0,
-                  color: primary,
+                  color: c.accentInk,
                 ),
               ),
               const Spacer(),
@@ -654,7 +657,7 @@ class _RepMaxTableCard extends StatelessWidget {
                 'Est. Capability vs Logged Best',
                 style: TextStyle(
                   fontSize: 10,
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: c.inkMuted,
                 ),
               ),
             ],
@@ -676,12 +679,10 @@ class _RepMaxTableCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: c.subtleFill,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: actual != null
-                            ? primary.withValues(alpha: 0.28)
-                            : Colors.white.withValues(alpha: 0.08),
+                        color: actual != null ? c.accentBorder : c.subtleBorder,
                       ),
                     ),
                     child: Column(
@@ -696,14 +697,15 @@ class _RepMaxTableCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w900,
-                                color: primary,
+                                color: c.accentInk,
                               ),
                             ),
                             Text(
                               '~${_fmtW(est)} kg',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
+                                color: c.inkPrimary,
                               ),
                             ),
                           ],
@@ -718,9 +720,7 @@ class _RepMaxTableCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w600,
-                            color: actual != null
-                                ? const Color(0xFF34D399)
-                                : Colors.white.withValues(alpha: 0.35),
+                            color: actual != null ? c.successFg : c.inkSubtle,
                           ),
                         ),
                       ],

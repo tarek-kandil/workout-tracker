@@ -6,6 +6,7 @@ import '../../models/next_wod_result.dart';
 import '../../models/weight_suggestion.dart';
 import '../../models/wod_item.dart';
 import '../../providers/next_workout_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_route.dart';
 import '../log/active_session_screen.dart';
@@ -85,6 +86,7 @@ class _WeekWodsScreenState extends ConsumerState<WeekWodsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final allWodsAsync = ref.watch(allCurrentPhaseWodsProvider);
     final recommendedAsync = ref.watch(nextWodProvider);
     final recommendedId = recommendedAsync.valueOrNull?.wodTemplate.id;
@@ -92,9 +94,9 @@ class _WeekWodsScreenState extends ConsumerState<WeekWodsScreen> {
     return allWodsAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(title: const Text('This Week')),
-        body: Stack(children: [
-          const Positioned.fill(child: GlassBackground()),
-          const Center(child: CircularProgressIndicator()),
+        body: const Stack(children: [
+          Positioned.fill(child: GlassBackground()),
+          Center(child: CircularProgressIndicator()),
         ]),
       ),
       error: (e, _) => Scaffold(
@@ -105,9 +107,9 @@ class _WeekWodsScreenState extends ConsumerState<WeekWodsScreen> {
         if (wods.isEmpty) {
           return Scaffold(
             appBar: AppBar(title: const Text('This Week')),
-            body: Stack(children: [
-              const Positioned.fill(child: GlassBackground()),
-              const Center(child: Text('No workouts configured.')),
+            body: const Stack(children: [
+              Positioned.fill(child: GlassBackground()),
+              Center(child: Text('No workouts configured.')),
             ]),
           );
         }
@@ -126,14 +128,16 @@ class _WeekWodsScreenState extends ConsumerState<WeekWodsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(rec.program?.name ?? 'Workout',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: c.inkPrimary)),
                 Text(
                   'Week ${rec.weekNumberInProgram ?? 1} of ${rec.totalProgramWeeks ?? 1}',
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.normal,
-                      color: Colors.white.withValues(alpha: 0.6)),
+                      color: c.inkMuted),
                 ),
               ],
             ),
@@ -173,10 +177,16 @@ class _WeekWodsScreenState extends ConsumerState<WeekWodsScreen> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xCC0F172A),
+                    color: c.modalBg.withValues(alpha: c.isDark ? 0.88 : 0.96),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: c.cardBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: c.cardShadow,
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: selectedHasProgress
                       ? Row(
@@ -257,22 +267,28 @@ class _WodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: isSelected
-            ? const Color(0x26000000)
-            : const Color(0x14000000),
+        color: isSelected ? c.elevatedBg : c.cardFill,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isSelected
-              ? accent.withValues(alpha: 0.45)
-              : Colors.white.withValues(alpha: 0.07),
+              ? c.accent.withValues(alpha: 0.55)
+              : c.cardBorder,
           width: isSelected ? 1.5 : 1.0,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: c.cardShadow,
+            blurRadius: 12,
+            spreadRadius: -2,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -296,21 +312,25 @@ class _WodTile extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   result.wodTemplate.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 15),
+                                      fontSize: 15,
+                                      color: c.inkPrimary),
                                 ),
                               ),
                               if (isRecommended) ...[
                                 const SizedBox(width: 8),
                                 _Badge(
-                                    label: 'NEXT', color: accent),
+                                    label: 'NEXT',
+                                    color: c.accentInk,
+                                    bgColor: c.accentBg),
                               ],
                               if (hasProgress) ...[
                                 const SizedBox(width: 6),
                                 _Badge(
                                     label: 'IN PROGRESS',
-                                    color: Colors.orange),
+                                    color: c.warningFg,
+                                    bgColor: c.warningBg),
                               ],
                             ],
                           ),
@@ -321,8 +341,7 @@ class _WodTile extends StatelessWidget {
                                 .textTheme
                                 .bodySmall
                                 ?.copyWith(
-                                  color: Colors.white
-                                      .withValues(alpha: 0.45),
+                                  color: c.inkMuted,
                                 ),
                           ),
                         ],
@@ -332,7 +351,7 @@ class _WodTile extends StatelessWidget {
                       turns: isSelected ? 0.5 : 0.0,
                       duration: const Duration(milliseconds: 220),
                       child: Icon(Icons.keyboard_arrow_down,
-                          color: Colors.white.withValues(alpha: 0.35)),
+                          color: c.inkSubtle),
                     ),
                   ],
                 ),
@@ -341,7 +360,7 @@ class _WodTile extends StatelessWidget {
                   const SizedBox(height: 12),
                   Divider(
                       height: 1,
-                      color: Colors.white.withValues(alpha: 0.08)),
+                      color: c.divider),
                   const SizedBox(height: 12),
                   ...result.items.map((item) => switch (item) {
                         StandaloneWodExercise(:final entry) =>
@@ -361,14 +380,15 @@ class _WodTile extends StatelessWidget {
 class _Badge extends StatelessWidget {
   final String label;
   final Color color;
-  const _Badge({required this.label, required this.color});
+  final Color bgColor;
+  const _Badge({required this.label, required this.color, required this.bgColor});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
+        color: bgColor,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -392,6 +412,7 @@ class _ExerciseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final te = entry.templateExercise;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -402,14 +423,16 @@ class _ExerciseRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(entry.exercise.name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w500, fontSize: 14)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        color: c.inkPrimary)),
                 Text(
                   entry.exercise.isTimed
                       ? '${te.targetSets} sets · ${te.repRangeMin}s'
                       : '${te.targetSets} sets · ${te.repRangeMin}–${te.repRangeMax} reps',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: c.inkMuted,
                       ),
                 ),
               ],
@@ -430,14 +453,14 @@ class _CircuitBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.tertiary;
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Container(
         decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.06),
+          color: c.accentBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: accent.withValues(alpha: 0.2)),
+          border: Border.all(color: c.accentBorder),
         ),
         padding: const EdgeInsets.all(10),
         child: Column(
@@ -445,7 +468,7 @@ class _CircuitBlock extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.loop, size: 13, color: accent),
+                Icon(Icons.loop, size: 13, color: c.accentInk),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
@@ -455,7 +478,7 @@ class _CircuitBlock extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: accent,
+                        color: c.accentInk,
                         letterSpacing: 0.3),
                   ),
                 ),
@@ -463,7 +486,7 @@ class _CircuitBlock extends StatelessWidget {
                   '${circuit.rounds} rounds${circuit.restBetweenRoundsSeconds > 0 ? ' · ${circuit.restBetweenRoundsSeconds}s rest' : ''}',
                   style: TextStyle(
                       fontSize: 10,
-                      color: Colors.white.withValues(alpha: 0.35)),
+                      color: c.inkMuted),
                 ),
               ],
             ),
@@ -484,32 +507,42 @@ class _SuggestionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     if (suggestion.type == SuggestionType.noHistory) {
-      return Text('—', style: Theme.of(context).textTheme.bodySmall);
+      return Text('—',
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: c.inkMuted));
     }
 
     final isTimed = suggestion.suggestedDurationSeconds != null;
-    final Color accent;
-    final Color bgTint;
+    final Color fg;
+    final Color bg;
+    final Color border;
     final String tagLabel;
 
     switch (suggestion.type) {
       case SuggestionType.increase:
-        accent = const Color(0xFF34D399);
-        bgTint = const Color(0xFF064E3B);
+        fg = c.successFg;
+        bg = c.successBg;
+        border = c.successBorder;
         tagLabel = isTimed ? '↑ TIME' : '↑ WEIGHT';
       case SuggestionType.increaseReps:
-        accent = const Color(0xFF38BDF8);
-        bgTint = const Color(0xFF0C4A6E);
+        fg = c.accentInk;
+        bg = c.accentBg;
+        border = c.accentBorder;
         tagLabel = '↑ REPS';
       case SuggestionType.maintain:
       case SuggestionType.noHistory:
-        accent = const Color(0xFF818CF8);
-        bgTint = const Color(0xFF1E1B4B);
+        fg = c.inkSecondary;
+        bg = c.subtleFillStrong;
+        border = c.subtleBorder;
         tagLabel = 'HOLD';
       case SuggestionType.decrease:
-        accent = const Color(0xFFFBBF24);
-        bgTint = const Color(0xFF451A03);
+        fg = c.warningFg;
+        bg = c.warningBg;
+        border = c.warningBorder;
         tagLabel = isTimed ? '↓ TIME' : '↓ WEIGHT';
     }
 
@@ -530,9 +563,9 @@ class _SuggestionChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: bgTint.withValues(alpha: 0.55),
+        color: bg,
         borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: accent.withValues(alpha: 0.38)),
+        border: Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -540,7 +573,7 @@ class _SuggestionChip extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.22),
+              color: fg.withValues(alpha: c.isDark ? 0.18 : 0.14),
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text(
@@ -548,7 +581,7 @@ class _SuggestionChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w900,
-                color: accent,
+                color: fg,
                 letterSpacing: 0.4,
               ),
             ),
@@ -559,9 +592,9 @@ class _SuggestionChip extends StatelessWidget {
               padding: const EdgeInsets.only(right: 2),
               child: Text(
                 targetLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: Colors.white,
+                  color: c.inkPrimary,
                   fontWeight: FontWeight.w800,
                 ),
               ),

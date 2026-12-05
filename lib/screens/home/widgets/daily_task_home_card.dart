@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../database/app_database.dart';
@@ -16,21 +17,17 @@ class DailyTaskHomeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final completionsAsync = ref.watch(todayCompletionsProvider);
     final completions = completionsAsync.valueOrNull ?? {};
     final isDone = completions.contains(task.id);
 
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = cs.onSurface.withValues(alpha: isDone ? 0.38 : 0.9);
-    final tint = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.white.withValues(alpha: 0.80);
+    final textColor = isDone ? c.inkSubtle : c.inkPrimary;
 
     return LiquidGlassContainer(
       borderRadius: 22,
       blurSigma: 10,
-      tintColor: tint,
       padding: EdgeInsets.zero,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -50,7 +47,7 @@ class DailyTaskHomeCard extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                           color: textColor,
                           decoration: isDone ? TextDecoration.lineThrough : null,
-                          decorationColor: cs.onSurface.withValues(alpha: 0.3),
+                          decorationColor: c.inkSubtle,
                         ),
                   ),
                   if (task.reminderHour != null &&
@@ -63,7 +60,7 @@ class DailyTaskHomeCard extends ConsumerWidget {
                         task.reminderMinute!,
                       ),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: cs.onSurface.withValues(alpha: 0.35),
+                            color: c.inkSubtle,
                           ),
                     ),
                   ],
@@ -89,17 +86,17 @@ class DailyTaskHomeCard extends ConsumerWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isDone
-                      ? Colors.green.withValues(alpha: 0.2)
-                      : cs.onSurface.withValues(alpha: 0.06),
+                      ? c.successFg.withValues(alpha: 0.2)
+                      : c.subtleFill,
                   border: Border.all(
                     color: isDone
-                        ? Colors.green.withValues(alpha: 0.7)
-                        : cs.onSurface.withValues(alpha: 0.2),
+                        ? c.successFg.withValues(alpha: 0.7)
+                        : c.inkSubtle,
                     width: 1.5,
                   ),
                 ),
                 child: isDone
-                    ? const Icon(Icons.check_rounded, size: 18, color: Colors.green)
+                    ? Icon(Icons.check_rounded, size: 18, color: c.successFg)
                     : const SizedBox.shrink(),
               ),
             ),
@@ -110,8 +107,9 @@ class DailyTaskHomeCard extends ConsumerWidget {
   }
 
   Widget _buildIconBadge(BuildContext context, ColorScheme cs, bool isDone) {
+    final c = context.colors;
     final def = resolveTaskIcon(task.iconName);
-    final color = isDone ? Colors.green : def.color;
+    final color = isDone ? c.successFg : c.readableTint(def.color);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: 44,
@@ -137,6 +135,7 @@ class _SevenDayDots extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final cs = Theme.of(context).colorScheme;
     final daysAsync = ref.watch(taskLast7DaysProvider(taskId));
     final days = daysAsync.valueOrNull ?? List.filled(7, false);
@@ -163,7 +162,7 @@ class _SevenDayDots extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: done
                       ? cs.primary
-                      : cs.onSurface.withValues(alpha: 0.12),
+                      : c.subtleFillStrong,
                 ),
               ),
               const SizedBox(height: 3),
@@ -172,7 +171,7 @@ class _SevenDayDots extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 8,
                   fontWeight: FontWeight.w600,
-                  color: cs.onSurface.withValues(alpha: 0.3),
+                  color: c.inkSubtle,
                 ),
               ),
             ],

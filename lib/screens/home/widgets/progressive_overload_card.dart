@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/home_providers.dart';
@@ -11,15 +12,11 @@ class ProgressiveOverloadCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(progressiveOverloadProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return async.when(
       loading: () => LiquidGlassContainer(
         borderRadius: 18,
         blurSigma: 10,
-        tintColor: isDark
-            ? Colors.white.withValues(alpha: 0.07)
-            : Colors.white.withValues(alpha: 0.80),
         padding: const EdgeInsets.all(14),
         child: const SizedBox(height: 120),
       ),
@@ -29,7 +26,7 @@ class ProgressiveOverloadCard extends ConsumerWidget {
         onTap: () => Navigator.of(context).push(
           glassRoute(const ProgressiveOverloadDetailScreen()),
         ),
-        child: _OverloadBody(summary: summary, isDark: isDark),
+        child: _OverloadBody(summary: summary, isDark: context.isDarkMode),
       ),
     );
   }
@@ -42,6 +39,7 @@ class _OverloadBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final total = summary.totalCompared;
     final hasComparisons = total > 0;
     final vsW1 = summary.vsWeek1Pct;
@@ -54,21 +52,21 @@ class _OverloadBody extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: c.subtleFillStrong,
               ),
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Text('📈', style: TextStyle(fontSize: 15)),
-              SizedBox(width: 7),
+              const Text('📈', style: TextStyle(fontSize: 15)),
+              const SizedBox(width: 7),
               Text(
                 'PROGRESSIVE OVERLOAD',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.9,
-                  color: Colors.white,
+                  color: c.inkPrimary,
                 ),
               ),
             ],
@@ -78,9 +76,6 @@ class _OverloadBody extends StatelessWidget {
         LiquidGlassContainer(
           borderRadius: 18,
           blurSigma: 10,
-          tintColor: isDark
-              ? Colors.white.withValues(alpha: 0.07)
-              : Colors.white.withValues(alpha: 0.80),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,14 +83,14 @@ class _OverloadBody extends StatelessWidget {
               // ── Header + vs Week 1 Pill ──────────────────────────────────
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'THIS WEEK',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.1,
-                        color: Colors.white54,
+                        color: c.inkMuted,
                       ),
                     ),
                   ),
@@ -106,19 +101,19 @@ class _OverloadBody extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 9, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF818CF8).withValues(alpha: 0.16),
+                        color: c.readableTint(const Color(0xFF818CF8)).withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color:
-                              const Color(0xFF818CF8).withValues(alpha: 0.35),
+                              c.readableTint(const Color(0xFF818CF8)).withValues(alpha: 0.35),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Baseline Week',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF818CF8),
+                          color: c.readableTint(const Color(0xFF818CF8)),
                         ),
                       ),
                     ),
@@ -155,7 +150,7 @@ class _OverloadBody extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white.withValues(alpha: 0.65),
+                                    color: c.inkSecondary,
                                   ),
                                 ),
                               ),
@@ -166,7 +161,7 @@ class _OverloadBody extends StatelessWidget {
                             "Compared to each exercise's previous session",
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.white.withValues(alpha: 0.38),
+                              color: c.inkSubtle,
                             ),
                           ),
                         ],
@@ -190,7 +185,7 @@ class _OverloadBody extends StatelessWidget {
                                 : 'Complete a session to track weight & rep overload',
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: Colors.white.withValues(alpha: 0.45),
+                              color: c.inkMuted,
                             ),
                           ),
                         ],
@@ -215,14 +210,14 @@ class _OverloadBody extends StatelessWidget {
                     if (summary.weightUpCount > 0)
                       Expanded(
                         flex: summary.weightUpCount,
-                        child: Container(color: const Color(0xFF34D399)),
+                        child: Container(color: c.successFg),
                       ),
                     if (summary.repsOrTimeUpCount > 0)
                       Expanded(
                         flex: summary.repsOrTimeUpCount,
                         child: Container(
                           margin: const EdgeInsets.only(left: 2),
-                          color: const Color(0xFF38BDF8),
+                          color: c.accentInk,
                         ),
                       ),
                     if (summary.heldCount > 0)
@@ -230,7 +225,7 @@ class _OverloadBody extends StatelessWidget {
                         flex: summary.heldCount,
                         child: Container(
                           margin: const EdgeInsets.only(left: 2),
-                          color: const Color(0xFF818CF8),
+                          color: c.readableTint(const Color(0xFF818CF8)),
                         ),
                       ),
                     if (summary.droppedCount > 0)
@@ -238,7 +233,7 @@ class _OverloadBody extends StatelessWidget {
                         flex: summary.droppedCount,
                         child: Container(
                           margin: const EdgeInsets.only(left: 2),
-                          color: const Color(0xFFFBBF24),
+                          color: c.warningFg,
                         ),
                       ),
                   ],
@@ -256,7 +251,7 @@ class _OverloadBody extends StatelessWidget {
                     children: [
                       _BucketPill(
                         label: '↑ ${summary.weightUpCount} Weight Up',
-                        color: const Color(0xFF34D399),
+                        color: c.successFg,
                         onTap: () => Navigator.of(context).push(
                           glassRoute(const ProgressiveOverloadDetailScreen(
                             initialFilter: OverloadBucket.weightUp,
@@ -265,7 +260,7 @@ class _OverloadBody extends StatelessWidget {
                       ),
                       _BucketPill(
                         label: '↑ ${summary.repsOrTimeUpCount} Reps/Time Up',
-                        color: const Color(0xFF38BDF8),
+                        color: c.accentInk,
                         onTap: () => Navigator.of(context).push(
                           glassRoute(const ProgressiveOverloadDetailScreen(
                             initialFilter: OverloadBucket.repsOrTimeUp,
@@ -274,7 +269,7 @@ class _OverloadBody extends StatelessWidget {
                       ),
                       _BucketPill(
                         label: '= ${summary.heldCount} Held',
-                        color: const Color(0xFF818CF8),
+                        color: c.readableTint(const Color(0xFF818CF8)),
                         onTap: () => Navigator.of(context).push(
                           glassRoute(const ProgressiveOverloadDetailScreen(
                             initialFilter: OverloadBucket.held,
@@ -284,7 +279,7 @@ class _OverloadBody extends StatelessWidget {
                       if (summary.droppedCount > 0)
                         _BucketPill(
                           label: '↓ ${summary.droppedCount} Dropped',
-                          color: const Color(0xFFFBBF24),
+                          color: c.warningFg,
                           onTap: () => Navigator.of(context).push(
                             glassRoute(const ProgressiveOverloadDetailScreen(
                               initialFilter: OverloadBucket.dropped,
@@ -298,7 +293,7 @@ class _OverloadBody extends StatelessWidget {
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 18,
-                  color: Colors.white.withValues(alpha: 0.35),
+                  color: c.inkSubtle,
                 ),
               ],
             ),
@@ -317,8 +312,9 @@ class _VsWeek1Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final isUp = pct >= 0;
-    final color = isUp ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
+    final color = isUp ? c.successFg : c.warningFg;
     final sign = isUp ? '+' : '';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
@@ -375,6 +371,7 @@ class _MiniWeekBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final maxGain =
         bars.map((b) => b.pctGain.abs()).fold(1.0, (a, b) => a > b ? a : b);
     return SizedBox(
@@ -399,8 +396,8 @@ class _MiniWeekBars extends StatelessWidget {
                     height: barH,
                     decoration: BoxDecoration(
                       color: isLast
-                          ? const Color(0xFF34D399)
-                          : const Color(0xFF818CF8)
+                          ? c.successFg
+                          : c.readableTint(const Color(0xFF818CF8))
                               .withValues(alpha: 0.35 + 0.15 * i),
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(3),
@@ -414,8 +411,8 @@ class _MiniWeekBars extends StatelessWidget {
                       fontSize: 9,
                       fontWeight: isLast ? FontWeight.w800 : FontWeight.w600,
                       color: isLast
-                          ? const Color(0xFF34D399)
-                          : Colors.white.withValues(alpha: 0.38),
+                          ? c.successFg
+                          : c.inkSubtle,
                     ),
                   ),
                 ],

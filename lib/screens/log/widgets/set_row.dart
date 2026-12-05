@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/exercise_tracking_mode.dart';
 import '../../../models/weight_suggestion.dart';
+import '../../../theme/app_theme.dart';
 import '../models/session_models.dart';
 import '../session_formatters.dart';
 import 'numeric_keypad.dart';
@@ -36,7 +37,7 @@ class SetRowItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     return GestureDetector(
       onLongPress: canSkip ? onSkip : null,
       onTap: onEdit,
@@ -46,13 +47,13 @@ class SetRowItem extends StatelessWidget {
           SizedBox(width: 46, child: Text('Set ${setIndex + 1}', style: TextStyle(
             fontSize: 11,
             fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
-            color: isActive ? accent : Colors.white.withValues(alpha: isDone ? 0.4 : 0.22),
+            color: isActive ? c.accentInk : (isDone ? c.inkMuted : c.inkSubtle),
             decoration: isSkipped ? TextDecoration.lineThrough : null,
           ))),
           Icon(
             isDone ? Icons.check_circle : Icons.radio_button_unchecked,
             size: 13,
-            color: isSkipped ? Colors.white12 : isDone ? Colors.green : isActive ? accent : Colors.white24,
+            color: isSkipped ? c.inkSubtle.withValues(alpha: 0.4) : isDone ? c.successFg : isActive ? c.accent : c.inkSubtle,
           ),
           const SizedBox(width: 8),
           if (isActive && onChanged != null)
@@ -82,12 +83,12 @@ class SetRowItem extends StatelessWidget {
                       : (data.reps > 0 ? '${data.reps}' : '—'),
               dim: !isDone,
               strikethrough: isSkipped,
-              accent: isSkipped ? Colors.orange : null,
+              accent: isSkipped ? c.warningFg : null,
             )),
             if (onEdit != null)
-              const Padding(
-                padding: EdgeInsets.only(left: 6),
-                child: Icon(Icons.edit, size: 12, color: Colors.white24),
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Icon(Icons.edit, size: 12, color: c.inkSubtle),
               ),
           ],
         ]),
@@ -192,6 +193,7 @@ class _SetRowState extends State<SetRow> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final mode = widget.trackingMode;
     final isTimed = mode == ExerciseTrackingMode.timed;
     final showWeight = mode == ExerciseTrackingMode.weightedReps;
@@ -208,22 +210,20 @@ class _SetRowState extends State<SetRow> {
     if (!isTimed) {
       switch (sugType) {
         case SuggestionType.increase:
-          const emerald = Color(0xFF34D399);
-          weightTint = emerald;
+          weightTint = c.successFg;
           final bumped = sug?.suggestedKg != null &&
               widget.data.weightKg > sug!.suggestedKg!;
           weightCue = bumped ? '✓' : '↑';
         case SuggestionType.decrease:
-          const amber = Color(0xFFFBBF24);
-          weightTint = amber;
+          weightTint = c.warningFg;
           final dropped = sug?.suggestedKg != null &&
               widget.data.weightKg < sug!.suggestedKg!;
           weightCue = dropped ? '✓' : '↓';
         case SuggestionType.increaseReps:
-          repsTint = const Color(0xFF38BDF8);
+          repsTint = c.accentInk;
           repsCue = '↑';
         case SuggestionType.maintain:
-          repsTint = const Color(0xFF818CF8);
+          repsTint = c.inkSecondary;
           repsCue = '=';
         case SuggestionType.noHistory:
           break;
@@ -231,14 +231,16 @@ class _SetRowState extends State<SetRow> {
     } else {
       switch (sugType) {
         case SuggestionType.increase:
-          repsTint = const Color(0xFF34D399);
+          repsTint = c.successFg;
           repsCue = '↑';
         case SuggestionType.decrease:
-          repsTint = const Color(0xFFFBBF24);
+          repsTint = c.warningFg;
           repsCue = '↓';
-        case SuggestionType.maintain:
         case SuggestionType.increaseReps:
-          repsTint = const Color(0xFF818CF8);
+          repsTint = c.accentInk;
+          repsCue = '↑';
+        case SuggestionType.maintain:
+          repsTint = c.inkSecondary;
           repsCue = '=';
         case SuggestionType.noHistory:
           break;
@@ -296,10 +298,8 @@ class TappableWeightField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = Theme.of(context)
-        .colorScheme
-        .surfaceContainerHighest
-        .withValues(alpha: 0.5);
+    final c = context.colors;
+    final surface = c.isDark ? c.subtleFillStrong : c.elevatedBg;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -308,13 +308,13 @@ class TappableWeightField extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: tintColor != null
-              ? tintColor!.withValues(alpha: 0.14)
+              ? tintColor!.withValues(alpha: c.isDark ? 0.14 : 0.11)
               : surface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: tintColor != null
-                ? tintColor!.withValues(alpha: 0.45)
-                : Colors.white.withValues(alpha: 0.12),
+                ? tintColor!.withValues(alpha: c.isDark ? 0.45 : 0.38)
+                : c.subtleBorder,
             width: tintColor != null ? 1.2 : 1.0,
           ),
         ),
@@ -327,7 +327,7 @@ class TappableWeightField extends StatelessWidget {
                 fontSize: 9.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
-                color: (tintColor ?? Colors.white).withValues(alpha: 0.55),
+                color: tintColor != null ? tintColor!.withValues(alpha: 0.8) : c.inkMuted,
               ),
             ),
             Flexible(
@@ -341,9 +341,10 @@ class TappableWeightField extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
+                        color: c.inkPrimary,
                       ),
                     ),
                   ),
@@ -364,7 +365,7 @@ class TappableWeightField extends StatelessWidget {
             Icon(
               Icons.edit_outlined,
               size: 13,
-              color: (tintColor ?? Colors.white).withValues(alpha: 0.42),
+              color: tintColor != null ? tintColor!.withValues(alpha: 0.7) : c.inkSubtle,
             ),
           ],
         ),
@@ -395,6 +396,7 @@ class StepperField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Row(children: [
       StepBtn(
         icon: Icons.remove,
@@ -410,10 +412,10 @@ class StepperField extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: tintColor != null
                 ? BoxDecoration(
-                    color: tintColor!.withValues(alpha: 0.13),
+                    color: tintColor!.withValues(alpha: c.isDark ? 0.13 : 0.10),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: tintColor!.withValues(alpha: 0.42),
+                      color: tintColor!.withValues(alpha: c.isDark ? 0.42 : 0.35),
                     ),
                   )
                 : null,
@@ -426,9 +428,10 @@ class StepperField extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
+                      color: c.inkPrimary,
                     ),
                   ),
                 ),
@@ -469,20 +472,23 @@ class StepBtn extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    icon: Icon(icon, size: 16),
-    onPressed: onTap,
-    style: IconButton.styleFrom(
-      minimumSize: const Size(36, 36),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: highlightColor,
-      backgroundColor: highlightColor != null
-          ? highlightColor!.withValues(alpha: 0.2)
-          : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-      side: highlightColor != null
-          ? BorderSide(color: highlightColor!.withValues(alpha: 0.45))
-          : null,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return IconButton(
+      icon: Icon(icon, size: 16),
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(36, 36),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        foregroundColor: highlightColor ?? c.inkPrimary,
+        backgroundColor: highlightColor != null
+            ? highlightColor!.withValues(alpha: 0.2)
+            : c.subtleFillStrong,
+        side: highlightColor != null
+            ? BorderSide(color: highlightColor!.withValues(alpha: 0.45))
+            : BorderSide(color: c.subtleBorder),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
+  }
 }

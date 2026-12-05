@@ -6,6 +6,10 @@ Ordered by recommended pickup sequence: **unblock & polish the current release f
 
 ## Tier 1 — Unblock & Polish Auth Release (`P0 / P1`)
 
+- [x] **0. 2-Axis Theme Engine & Light Mode Overhaul (`Warm Paper Stone` + `Obsidian Glass` + `Iron Amber`)**
+  - Decoupled surface themes (`AppSurfaceTheme` + `AppSemanticColors` `ThemeExtension`) from accent palettes (`AppPalette`, defaulting to **Iron Amber** alongside **Cobalt Cyan**, **Emerald Volt**, and **Royal Violet**).
+  - Migrated `LiquidGlassContainer`, `GlassCard`, `VibrantText`, and ~50 screen/widget files away from hardcoded `Colors.white*` & dark modal hexes so Light (`Warm Paper Stone`) and Dark (`Obsidian Glass`) both maintain crisp contrast, plus upgraded `Hub → Appearance` with Light/Dark/System + Accent swatches.
+
 - [ ] **1. Cloud Auth & Sync End-to-End QA**
   - Run through all 6 device + Supabase verification scenarios in [`docs/CLOUD_SYNC_QA_CHECKLIST.md`](docs/CLOUD_SYNC_QA_CHECKLIST.md) and merge `feat/supabase-auth-sync` into `main` once green.
 

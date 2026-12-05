@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class DrumPicker extends StatefulWidget {
   const DrumPicker({
@@ -63,6 +64,7 @@ class _DrumPickerState extends State<DrumPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final fadeHeight = (widget.height - widget.itemExtent) / 2;
 
     return ClipRRect(
@@ -70,9 +72,9 @@ class _DrumPickerState extends State<DrumPicker> {
       child: Container(
         height: widget.height,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: c.subtleFill,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+          border: Border.all(color: c.subtleBorder),
         ),
         child: Stack(
           children: [
@@ -120,7 +122,7 @@ class _DrumPickerState extends State<DrumPicker> {
                     style = TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.18),
+                      color: c.inkSubtle,
                     );
                   }
                   return Center(

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../models/weekly_muscle_volume.dart';
+import '../theme/app_theme.dart';
 import 'anatomical_body_map_data.dart';
 
 /// Parses an SVG path string containing `M`, `C`, and `Z` commands into a [ui.Path].
@@ -127,6 +128,7 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final byMuscle = {for (final r in widget.report) r.muscle: r};
     final selectedRow =
         _activeSelection != null ? byMuscle[_activeSelection] : null;
@@ -134,27 +136,37 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: const RadialGradient(
-          center: Alignment(0, -0.2),
+        gradient: RadialGradient(
+          center: const Alignment(0, -0.2),
           radius: 0.95,
-          colors: [Color(0xFF1B2036), Color(0xFF0E101B)],
+          colors: c.isDark
+              ? const [Color(0xFF1B2036), Color(0xFF0E101B)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF3F1EC)],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        border: Border.all(color: c.cardBorder),
+        boxShadow: [
+          BoxShadow(
+            color: c.cardShadow,
+            blurRadius: 16,
+            spreadRadius: -2,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'ANATOMICAL VOLUME MAP',
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.1,
-                    color: Colors.white54,
+                    color: c.inkMuted,
                   ),
                 ),
               ),
@@ -167,26 +179,27 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
               _LegendDot(color: const Color(0xFFEF4444), label: 'Over'),
               const SizedBox(width: 8),
               _LegendDot(
-                  color: const Color(0xFF475569), label: '0 sets'),
+                  color: c.isDark ? const Color(0xFF475569) : const Color(0xFFA8A29E),
+                  label: '0 sets'),
             ],
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: c.subtleFill,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: c.subtleBorder),
             ),
             child: selectedRow != null
                 ? Row(
                     children: [
                       Text(
                         selectedRow.muscle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: c.inkPrimary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -195,7 +208,7 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _colorForRow(selectedRow),
+                          color: _colorForRow(selectedRow, c.isDark),
                         ),
                       ),
                       const Spacer(),
@@ -203,7 +216,7 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
                         'MEV ${selectedRow.landmark.mev.toInt()} · MRV ${selectedRow.landmark.mrv.toInt()}',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: c.inkMuted,
                         ),
                       ),
                     ],
@@ -212,7 +225,7 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
                     'Tap any muscle belly to inspect planned sets vs MEV/MRV',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: c.inkMuted,
                     ),
                   ),
           ),
@@ -233,6 +246,8 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
                         selectedMuscle: _activeSelection,
                         pulseValue: _pulseCtrl.value,
                         onMuscleTap: _handleSelect,
+                        isDark: c.isDark,
+                        accentInk: c.accentInk,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -245,6 +260,8 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
                         selectedMuscle: _activeSelection,
                         pulseValue: _pulseCtrl.value,
                         onMuscleTap: _handleSelect,
+                        isDark: c.isDark,
+                        accentInk: c.accentInk,
                       ),
                     ),
                   ],
@@ -260,12 +277,17 @@ class _AnatomicalBodyMapState extends State<AnatomicalBodyMap>
   static String _fmtSets(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
-  static Color _colorForRow(WeeklyMuscleVolume row) {
-    if (row.effectiveSets <= 0) return const Color(0xFF64748B);
+  static Color _colorForRow(WeeklyMuscleVolume row, bool isDark) {
+    if (row.effectiveSets <= 0) {
+      return isDark ? const Color(0xFF64748B) : const Color(0xFF71717A);
+    }
     return switch (row.status) {
-      MuscleVolumeStatus.optimal => const Color(0xFF34D399),
-      MuscleVolumeStatus.undertrained => const Color(0xFFFBBF24),
-      MuscleVolumeStatus.overtrained => const Color(0xFFF87171),
+      MuscleVolumeStatus.optimal =>
+        isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
+      MuscleVolumeStatus.undertrained =>
+        isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+      MuscleVolumeStatus.overtrained =>
+        isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
     };
   }
 }
@@ -277,6 +299,7 @@ class _LegendDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -291,7 +314,7 @@ class _LegendDot extends StatelessWidget {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: Colors.white.withValues(alpha: 0.6),
+            color: c.inkSecondary,
           ),
         ),
       ],
@@ -307,6 +330,8 @@ class _FigurePane extends StatelessWidget {
   final String? selectedMuscle;
   final double pulseValue;
   final ValueChanged<String> onMuscleTap;
+  final bool isDark;
+  final Color accentInk;
 
   const _FigurePane({
     required this.label,
@@ -316,6 +341,8 @@ class _FigurePane extends StatelessWidget {
     required this.selectedMuscle,
     required this.pulseValue,
     required this.onMuscleTap,
+    required this.isDark,
+    required this.accentInk,
   });
 
   // Model A coordinate bounding box: x in [170, 854] (width 684), y in [55, 1485] (height 1430)
@@ -338,6 +365,7 @@ class _FigurePane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Column(
       children: [
         Text(
@@ -346,7 +374,7 @@ class _FigurePane extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.2,
-            color: Colors.white.withValues(alpha: 0.4),
+            color: c.inkMuted,
           ),
         ),
         const SizedBox(height: 4),
@@ -373,6 +401,8 @@ class _FigurePane extends StatelessWidget {
                     byMuscle: byMuscle,
                     selectedMuscle: selectedMuscle,
                     pulseValue: pulseValue,
+                    isDark: isDark,
+                    accentInk: accentInk,
                   ),
                 ),
               );
@@ -390,6 +420,8 @@ class _BodyFigurePainter extends CustomPainter {
   final Map<String, WeeklyMuscleVolume> byMuscle;
   final String? selectedMuscle;
   final double pulseValue;
+  final bool isDark;
+  final Color accentInk;
 
   const _BodyFigurePainter({
     required this.outline,
@@ -397,6 +429,8 @@ class _BodyFigurePainter extends CustomPainter {
     required this.byMuscle,
     required this.selectedMuscle,
     required this.pulseValue,
+    required this.isDark,
+    required this.accentInk,
   });
 
   static const double _minX = 170;
@@ -420,12 +454,12 @@ class _BodyFigurePainter extends CustomPainter {
     // 1. Body base silhouette
     final baseFill = Paint()
       ..style = PaintingStyle.fill
-      ..color = const Color(0xFF181C2E);
+      ..color = isDark ? const Color(0xFF181C2E) : const Color(0xFFEAE8E1);
     final baseStroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5.0
       ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0xFF475569);
+      ..color = isDark ? const Color(0xFF475569) : const Color(0xFFA8A29E);
 
     canvas.drawPath(outline, baseFill);
     canvas.drawPath(outline, baseStroke);
@@ -445,9 +479,9 @@ class _BodyFigurePainter extends CustomPainter {
       double alpha;
 
       if (row == null || row.effectiveSets <= 0) {
-        fillColor = const Color(0xFF334155);
-        strokeColor = const Color(0xFF1E293B);
-        alpha = isSelected ? 0.85 : 0.55;
+        fillColor = isDark ? const Color(0xFF334155) : const Color(0xFFD6D3CD);
+        strokeColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFA8A29E);
+        alpha = isSelected ? 0.85 : 0.65;
       } else {
         switch (row.status) {
           case MuscleVolumeStatus.optimal:
@@ -467,7 +501,7 @@ class _BodyFigurePainter extends CustomPainter {
 
       if (isSelected) {
         alpha = 1.0;
-        strokeColor = Colors.white;
+        strokeColor = isDark ? Colors.white : const Color(0xFF18181B);
       }
 
       final fillPaint = Paint()
@@ -488,5 +522,7 @@ class _BodyFigurePainter extends CustomPainter {
   bool shouldRepaint(covariant _BodyFigurePainter oldDelegate) =>
       oldDelegate.byMuscle != byMuscle ||
       oldDelegate.selectedMuscle != selectedMuscle ||
-      oldDelegate.pulseValue != pulseValue;
+      oldDelegate.pulseValue != pulseValue ||
+      oldDelegate.isDark != isDark ||
+      oldDelegate.accentInk != accentInk;
 }

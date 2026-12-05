@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../theme/app_theme.dart';
 import '../session_formatters.dart';
 
 // ─── Pure text-buffer logic ─────────────────────────────────────────────────
@@ -217,17 +218,21 @@ class _NumericKeypadSheetState extends State<NumericKeypadSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
+    final accent = c.accent;
     final displayText = _buffer.text;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1E2030), Color(0xFF0F172A)],
+          colors: c.isDark
+              ? const [Color(0xFF1E2030), Color(0xFF0F172A)]
+              : [c.elevatedBg, c.modalBg],
         ),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        border: Border(top: BorderSide(color: c.cardBorder)),
       ),
       padding: EdgeInsets.only(
         left: 20,
@@ -243,18 +248,18 @@ class _NumericKeypadSheetState extends State<NumericKeypadSheet> {
             height: 4,
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: c.inkSubtle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           Text(widget.title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800, color: Colors.white)),
+                  fontWeight: FontWeight.w800, color: c.inkPrimary)),
           if (widget.subtitle != null) ...[
             const SizedBox(height: 2),
             Text(widget.subtitle!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 10, color: Colors.white38)),
+                style: TextStyle(fontSize: 10, color: c.inkSubtle)),
           ],
           const SizedBox(height: 14),
           // Live value display.
@@ -263,8 +268,8 @@ class _NumericKeypadSheetState extends State<NumericKeypadSheet> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
-              border: Border.all(color: accent.withValues(alpha: 0.35)),
+              color: c.subtleFill,
+              border: Border.all(color: c.accentBorder),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -273,10 +278,10 @@ class _NumericKeypadSheetState extends State<NumericKeypadSheet> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(displayText,
-                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white)),
+                    style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: c.inkPrimary)),
                 const SizedBox(width: 6),
                 Text(widget.unit,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.5))),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.inkMuted)),
               ],
             ),
           ),
@@ -309,6 +314,7 @@ class _NumericKeypadSheetState extends State<NumericKeypadSheet> {
               onPressed: () => _confirm(moveNext: widget.showNextButton),
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
+                foregroundColor: c.onAccent,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -329,6 +335,7 @@ class _QuickAdjustChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -336,12 +343,12 @@ class _QuickAdjustChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.07),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          color: c.subtleFill,
+          border: Border.all(color: c.subtleBorder),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70)),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.inkSecondary)),
       ),
     );
   }
@@ -401,10 +408,14 @@ class _KeypadKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final enabled = onTap != null;
     return Material(
-      color: enabled ? Colors.white.withValues(alpha: 0.06) : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      color: enabled ? c.subtleFill : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: enabled ? BorderSide(color: c.subtleBorder) : BorderSide.none,
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -413,12 +424,12 @@ class _KeypadKey extends StatelessWidget {
           height: 52,
           alignment: Alignment.center,
           child: icon != null
-              ? Icon(icon, size: 20, color: Colors.white.withValues(alpha: enabled ? 0.8 : 0.15))
+              ? Icon(icon, size: 20, color: enabled ? c.inkSecondary : c.inkSubtle.withValues(alpha: 0.4))
               : Text(label,
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white.withValues(alpha: enabled ? 0.92 : 0.15),
+                    color: enabled ? c.inkPrimary : c.inkSubtle.withValues(alpha: 0.4),
                   )),
         ),
       ),

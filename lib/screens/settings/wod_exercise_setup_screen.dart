@@ -9,6 +9,7 @@ import '../../providers/exercise_providers.dart';
 import '../../utils/constants.dart';
 import '../../utils/exercise_deduplicator.dart';
 import '../../utils/rir_conversion.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/drum_picker.dart';
 import 'widgets/muscle_assignment_sheet.dart';
@@ -376,6 +377,7 @@ class _WodExerciseSetupScreenState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final exercisesAsync = ref.watch(exercisesProvider);
 
     return Scaffold(
@@ -400,15 +402,14 @@ class _WodExerciseSetupScreenState
                       children: [
                         Icon(Icons.fitness_center,
                             size: 48,
-                            color: Colors.white.withValues(alpha: 0.3)),
+                            color: c.inkSubtle),
                         const SizedBox(height: 16),
                         Text('No exercises yet',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.5))),
+                                    color: c.inkMuted)),
                         const SizedBox(height: 16),
                         FilledButton.icon(
                           onPressed: _showAddMenu,
@@ -499,7 +500,6 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
   late int _restBetweenRounds;
   late final TextEditingController _nameCtrl;
 
-  static const _accent = Colors.indigoAccent;
 
   @override
   void initState() {
@@ -518,12 +518,13 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey[900],
+          color: c.modalBg,
           borderRadius: BorderRadius.circular(20),
         ),
         child: SingleChildScrollView(
@@ -532,10 +533,10 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Circuit Settings',
               style: TextStyle(
-                  color: Colors.white,
+                  color: c.inkPrimary,
                   fontWeight: FontWeight.w800,
                   fontSize: 18),
             ),
@@ -547,26 +548,26 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
             TextField(
               controller: _nameCtrl,
               autofocus: widget.existing == null,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: c.inkPrimary),
               decoration: InputDecoration(
                 hintText: 'e.g. Warm-up Circuit, Finisher…',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                hintStyle: TextStyle(color: c.inkSubtle),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
+                fillColor: c.subtleFill,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                  borderSide: BorderSide(color: c.cardBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                  borderSide: BorderSide(color: c.cardBorder),
                 ),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               ),
             ),
             const SizedBox(height: 24),
-            Divider(color: Colors.white.withValues(alpha: 0.08)),
+            Divider(color: c.divider),
             const SizedBox(height: 16),
 
             // Rounds picker
@@ -585,16 +586,16 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
                   children: [
                     Text(
                       '$_rounds',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: c.inkPrimary,
                         fontWeight: FontWeight.w900,
                         fontSize: 56,
                         height: 1,
                       ),
                     ),
-                    const Text('rounds',
+                    Text('rounds',
                         style:
-                            TextStyle(color: Colors.white38, fontSize: 12)),
+                            TextStyle(color: c.inkSubtle, fontSize: 12)),
                   ],
                 ),
                 const SizedBox(width: 36),
@@ -606,7 +607,7 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
               ],
             ),
             const SizedBox(height: 24),
-            Divider(color: Colors.white.withValues(alpha: 0.08)),
+            Divider(color: c.divider),
             const SizedBox(height: 16),
 
             // Rest between exercises
@@ -634,7 +635,7 @@ class _CircuitConfigDialogState extends State<_CircuitConfigDialog> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _accent,
+                  backgroundColor: c.accent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
@@ -683,14 +684,15 @@ class _StandaloneExerciseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final te = templateExercise;
     final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+          color: c.subtleFill,
+          border: Border.all(color: c.subtleBorder),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
@@ -706,17 +708,17 @@ class _StandaloneExerciseTile extends StatelessWidget {
                     child: Icon(
                       Icons.drag_handle,
                       size: 20,
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: c.inkSubtle,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       exercise.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: c.inkPrimary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -725,7 +727,7 @@ class _StandaloneExerciseTile extends StatelessWidget {
                     icon: Icon(
                       Icons.tune,
                       size: 20,
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.75),
+                      color: c.accent.withValues(alpha: 0.75),
                     ),
                     onPressed: onEdit,
                     constraints: const BoxConstraints(),
@@ -749,7 +751,7 @@ class _StandaloneExerciseTile extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
               child: Divider(
                 height: 1,
-                color: Colors.white.withValues(alpha: 0.07),
+                color: c.divider,
               ),
             ),
             // Meta row
@@ -766,14 +768,14 @@ class _StandaloneExerciseTile extends StatelessWidget {
                         margin: const EdgeInsets.only(right: 8),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF6366F1).withValues(alpha: 0.5),
+                          color: c.accent.withValues(alpha: 0.5),
                         ),
                       ),
                       Text(
                         '${te.targetSets} sets',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.55),
+                          color: c.inkMuted,
                         ),
                       ),
                       const Spacer(),
@@ -842,6 +844,7 @@ class _CircuitBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final accent = Theme.of(context).colorScheme.tertiary;
     final group = item.group;
     final restBetweenExLabel = group.restBetweenExercisesSeconds > 0
@@ -864,11 +867,11 @@ class _CircuitBlock extends StatelessWidget {
             // ── Circuit header ────────────────────────────────────────────
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
                   Icon(Icons.drag_handle,
-                      color: Colors.white.withValues(alpha: 0.3), size: 20),
+                      color: c.inkSubtle, size: 20),
                   const SizedBox(width: 8),
                   Icon(Icons.loop, size: 16, color: accent),
                   const SizedBox(width: 6),
@@ -892,8 +895,7 @@ class _CircuitBlock extends StatelessWidget {
                               .textTheme
                               .bodySmall
                               ?.copyWith(
-                                  color: Colors.white
-                                      .withValues(alpha: 0.4)),
+                                  color: c.inkMuted),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -937,12 +939,12 @@ class _CircuitBlock extends StatelessWidget {
                   children: [
                     Icon(Icons.subdirectory_arrow_right,
                         size: 16,
-                        color: Colors.white.withValues(alpha: 0.25)),
+                        color: c.inkSubtle),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         exercise.name,
-                        style: const TextStyle(fontSize: 14, color: Colors.white),
+                        style: TextStyle(fontSize: 14, color: c.inkPrimary),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -1154,6 +1156,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
   }
 
   Future<void> _promptCreateNew(BuildContext sheetCtx) async {
+    final c = context.colors;
     List<ExerciseMuscleSeed> assignments = [];
     ExerciseTrackingMode trackingMode = ExerciseTrackingMode.weightedReps;
     final name = _query.trim();
@@ -1180,7 +1183,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1189,7 +1192,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                     'Pick 1 primary muscle (required) and optional secondary muscles.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: c.inkMuted,
                     ),
                   )
                 else
@@ -1233,7 +1236,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1486,6 +1489,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
   }
 
   Widget _buildVariationsSection() {
+    final c = context.colors;
     final allExercisesAsync = ref.watch(exercisesProvider);
     final variationsAsync =
         ref.watch(variationsForExerciseProvider(widget.exercise.id));
@@ -1522,7 +1526,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
               'No variations yet.',
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.white.withValues(alpha: 0.35),
+                color: c.inkSubtle,
               ),
             )
           else
@@ -1530,10 +1534,10 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
               (variation) => Container(
                 margin: const EdgeInsets.only(bottom: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: c.subtleFill,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: c.subtleBorder,
                   ),
                 ),
                 child: ListTile(
@@ -1541,12 +1545,12 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                   contentPadding: const EdgeInsets.only(left: 12, right: 4),
                   title: Text(
                     variation.name,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: c.inkPrimary),
                   ),
                   subtitle: Text(
                     variation.category,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: c.inkSubtle,
                     ),
                   ),
                   trailing: IconButton(
@@ -1569,13 +1573,14 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final exercise = widget.exercise;
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF141428),
+          color: c.modalBg,
           borderRadius: BorderRadius.circular(24),
         ),
         child: SingleChildScrollView(
@@ -1590,8 +1595,8 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                   Expanded(
                     child: Text(
                       exercise.name,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: c.inkPrimary,
                         fontWeight: FontWeight.w800,
                         fontSize: 20,
                         letterSpacing: -0.3,
@@ -1600,8 +1605,8 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close,
-                        color: Colors.white38, size: 20),
+                    icon: Icon(Icons.close,
+                        color: c.inkSubtle, size: 20),
                     onPressed: () => Navigator.pop(context),
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
@@ -1613,14 +1618,14 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                 exercise.category,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: c.inkSubtle,
                 ),
               ),
               const SizedBox(height: 22),
 
               _buildVariationsSection(),
               const SizedBox(height: 18),
-              Divider(color: Colors.white.withValues(alpha: 0.08)),
+              Divider(color: c.divider),
               const SizedBox(height: 20),
 
               // SETS (hidden for circuit exercises)
@@ -1640,16 +1645,16 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                       children: [
                         Text(
                           '$_sets',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: c.inkPrimary,
                             fontWeight: FontWeight.w900,
                             fontSize: 56,
                             height: 1,
                           ),
                         ),
-                        const Text('sets',
+                        Text('sets',
                             style: TextStyle(
-                                color: Colors.white38, fontSize: 12)),
+                                color: c.inkSubtle, fontSize: 12)),
                       ],
                     ),
                     const SizedBox(width: 36),
@@ -1661,7 +1666,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Divider(color: Colors.white.withValues(alpha: 0.08)),
+                Divider(color: c.divider),
                 const SizedBox(height: 20),
               ],
 
@@ -1673,8 +1678,8 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                   items: _steps.map(_fmtSec).toList(),
                   selectedIndex: _durationIdx,
                   onChanged: (i) => setState(() => _durationIdx = i),
-                  accentColor: const Color(0xFF818CF8),
-                  backgroundColor: const Color(0xFF141428),
+                  accentColor: c.accentInk,
+                  backgroundColor: c.modalBg,
                   height: 160,
                   itemExtent: 48,
                 ),
@@ -1692,8 +1697,8 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                             items: _repItems,
                             selectedIndex: _repMaxIndex,
                             onChanged: (i) => setState(() => _repMaxIndex = i),
-                            accentColor: const Color(0xFF818CF8),
-                            backgroundColor: const Color(0xFF141428),
+                            accentColor: c.accentInk,
+                            backgroundColor: c.modalBg,
                             height: 160,
                             itemExtent: 48,
                           ),
@@ -1717,7 +1722,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                             'Most working sets use 1–3 RIR.',
                             style: TextStyle(
                                 fontSize: 9,
-                                color: Colors.white.withValues(alpha: 0.35)),
+                                color: c.inkSubtle),
                           ),
                           const SizedBox(height: 8),
                           DrumPicker(
@@ -1725,9 +1730,9 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                             selectedIndex: _rirIndex,
                             onChanged: (i) => setState(() => _rirIndex = i),
                             accentColor: _rirValues[_rirIndex] != null
-                                ? rirColor(_rirValues[_rirIndex]!)
-                                : const Color(0xFFFBBF24),
-                            backgroundColor: const Color(0xFF141428),
+                                ? rirColor(_rirValues[_rirIndex]!, isDark: c.isDark)
+                                : c.warningFg,
+                            backgroundColor: c.modalBg,
                             height: 160,
                             itemExtent: 48,
                           ),
@@ -1739,7 +1744,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
               ],
 
               const SizedBox(height: 24),
-              Divider(color: Colors.white.withValues(alpha: 0.08)),
+              Divider(color: c.divider),
               const SizedBox(height: 12),
 
               if (!widget.inCircuit) ...[
@@ -1761,7 +1766,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                   onChanged: (v) => setState(() => _restAfterExercise = v),
                 ),
                 const SizedBox(height: 16),
-                Divider(color: Colors.white.withValues(alpha: 0.08)),
+                Divider(color: c.divider),
                 const SizedBox(height: 12),
               ],
 
@@ -1786,31 +1791,31 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                 keyboardType: TextInputType.multiline,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.white.withValues(alpha: 0.65),
+                  color: c.inkSecondary,
                   height: 1.5,
                 ),
                 decoration: InputDecoration(
                   hintText: 'e.g. pause 1s at chest…',
                   hintStyle: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: c.inkSubtle,
                     fontSize: 13,
                   ),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.04),
+                  fillColor: c.subtleFill,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.09)),
+                        color: c.subtleBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.09)),
+                        color: c.subtleBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                      color: c.accent.withValues(alpha: 0.4),
                       width: 1.5,
                     ),
                   ),
@@ -1826,7 +1831,7 @@ class _EditExerciseDialogState extends ConsumerState<_EditExerciseDialog> {
                 width: double.infinity,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: c.accent,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
@@ -1862,15 +1867,16 @@ class _CircleBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Material(
-      color: Colors.indigoAccent.withValues(alpha: 0.15),
+      color: c.accentInk.withValues(alpha: 0.15),
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Icon(icon, color: Colors.indigoAccent, size: 22),
+          child: Icon(icon, color: c.accentInk, size: 22),
         ),
       ),
     );
@@ -1883,10 +1889,11 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Text(
       text,
-      style: const TextStyle(
-        color: Colors.white38,
+      style: TextStyle(
+        color: c.inkSubtle,
         fontWeight: FontWeight.w700,
         fontSize: 11,
         letterSpacing: 1.2,
@@ -1900,18 +1907,19 @@ class _OptPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: c.subtleFill,
         borderRadius: BorderRadius.circular(5),
       ),
-      child: const Text(
+      child: Text(
         'optional',
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w600,
-          color: Colors.white38,
+          color: c.inkSubtle,
         ),
       ),
     );
@@ -1927,21 +1935,22 @@ class _RepsPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final label = isTimed
         ? _fmtSec(te.repRangeMin)
         : '${te.repRangeMax} reps';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.07),
+        color: c.subtleFill,
         borderRadius: BorderRadius.circular(7),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: Colors.white38,
+          color: c.inkSubtle,
         ),
       ),
     );
@@ -1956,13 +1965,14 @@ class _RestPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFF34D399).withValues(alpha: 0.08),
+        color: c.successFg.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(7),
         border: Border.all(
-          color: const Color(0xFF34D399).withValues(alpha: 0.2),
+          color: c.successFg.withValues(alpha: 0.2),
         ),
       ),
       child: Text(
@@ -1985,35 +1995,36 @@ class _VideoUrlField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return TextField(
       controller: controller,
       keyboardType: TextInputType.url,
       style: TextStyle(
         fontSize: 13,
-        color: Colors.white.withValues(alpha: 0.65),
+        color: c.inkSecondary,
       ),
       decoration: InputDecoration(
         hintText: 'Paste a YouTube URL…',
         hintStyle: TextStyle(
-          color: Colors.white.withValues(alpha: 0.25),
+          color: c.inkSubtle,
           fontSize: 13,
         ),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.04),
+        fillColor: c.subtleFill,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide:
-              BorderSide(color: Colors.white.withValues(alpha: 0.09)),
+              BorderSide(color: c.subtleBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide:
-              BorderSide(color: Colors.white.withValues(alpha: 0.09)),
+              BorderSide(color: c.subtleBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+            color: c.accent.withValues(alpha: 0.4),
             width: 1.5,
           ),
         ),

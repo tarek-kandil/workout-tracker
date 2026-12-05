@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'liquid_glass_container.dart';
 
-/// Opinionated glass card surface. Wraps [LiquidGlassContainer] with
-/// defaults that match Option B: neutral white tint, no primary-colour bleed.
+/// Opinionated glass/stone card surface. Wraps [LiquidGlassContainer] with
+/// semantic surface tokens from [AppSemanticColors].
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
@@ -19,15 +20,11 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final effectiveTint = tintColor ??
-        (isDark
-            ? Colors.white.withValues(alpha: 0.10)
-            : Colors.white.withValues(alpha: 0.80));
+    final effectiveTint = tintColor ?? context.colors.cardFill;
     return LiquidGlassContainer(
       borderRadius: borderRadius,
       tintColor: effectiveTint,
-      blurSigma: 10,
+      blurSigma: 12,
       padding: padding,
       child: child,
     );

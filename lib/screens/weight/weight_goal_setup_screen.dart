@@ -9,6 +9,7 @@ import '../../providers/weight_goal_providers.dart';
 import '../../utils/weight_goal_calculations.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_card.dart';
+import '../../theme/app_theme.dart';
 
 /// Goal-setup screen (FR-004 — FR-013): choose direction, weights, target
 /// date/duration and cadence, with a live pace/calorie/macro readout that
@@ -188,15 +189,18 @@ class _WeightGoalSetupScreenState extends ConsumerState<WeightGoalSetupScreen> {
     );
   }
 
-  Widget _sectionLabel(String label) => Padding(
+  Widget _sectionLabel(String label) {
+    final c = context.colors;
+    return Padding(
         padding: const EdgeInsets.only(left: 4),
         child: Text(label,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.1,
-                color: Color(0x73FFFFFF))),
+                color: c.inkMuted)),
       );
+  }
 
   Widget _goalChips() {
     final options = const [
@@ -335,11 +339,12 @@ class _WeightGoalSetupScreenState extends ConsumerState<WeightGoalSetupScreen> {
   }
 
   Widget _remindersSwitch() {
+    final c = context.colors;
     return GlassCard(
       child: Row(
         children: [
-          const Icon(Icons.notifications_active_outlined,
-              color: Color(0xFF818CF8)),
+          Icon(Icons.notifications_active_outlined,
+              color: c.accentSecondary),
           const SizedBox(width: 12),
           const Expanded(child: Text('Weigh-in reminders')),
           Switch(
@@ -352,11 +357,12 @@ class _WeightGoalSetupScreenState extends ConsumerState<WeightGoalSetupScreen> {
   }
 
   Widget _readoutCard(WeightGoalPlanPreview preview, String? warning) {
+    final c = context.colors;
     final color = warning == 'danger'
-        ? const Color(0xFFFF453A)
+        ? c.dangerFg
         : warning == 'warn'
-            ? const Color(0xFFFF9F0A)
-            : const Color(0xFF38BDF8);
+            ? c.warningFg
+            : c.accentInk;
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,18 +406,20 @@ class _WeightGoalSetupScreenState extends ConsumerState<WeightGoalSetupScreen> {
   }
 
   Widget _readoutStat(String label, String value) {
+    final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        Text(label, style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.4))),
+        Text(label, style: TextStyle(fontSize: 10, color: c.inkMuted)),
       ],
     );
   }
 
   Widget _warningCard(String level) {
+    final c = context.colors;
     final isDanger = level == 'danger';
-    final color = isDanger ? const Color(0xFFFF453A) : const Color(0xFFFF9F0A);
+    final color = isDanger ? c.dangerFg : c.warningFg;
     final recommended = _recommendedRateFor(_goalDirection);
     return Container(
       padding: const EdgeInsets.all(14),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import '../../../providers/home_providers.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/liquid_glass_container.dart';
 
 class StrengthChartCard extends ConsumerWidget {
@@ -32,21 +33,20 @@ class _ChartContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final historyAsync = ref.watch(strengthHistoryProvider(exerciseId));
 
     // No blur — fl_chart repaints on touch, compositing a BackdropFilter under
-    // an animating canvas causes dropped frames. Higher tint compensates.
+    // an animating canvas causes dropped frames.
     return LiquidGlassContainer(
       borderRadius: 28,
       enableBlur: false,
-      tintColor: const Color(0x26FFFFFF), // 15% white — stronger tint
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.show_chart,
-                  color: Colors.white.withValues(alpha: 0.7)),
+              Icon(Icons.show_chart, color: c.inkSecondary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -67,7 +67,10 @@ class _ChartContent extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
                     'Log at least 2 sessions to see your progress chart.',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: c.inkMuted),
                   ),
                 );
               }
@@ -93,6 +96,7 @@ class _ChartContent extends ConsumerWidget {
               final gainedLabel = gained >= 0
                   ? '+${gained.toStringAsFixed(1)} kg'
                   : '${gained.toStringAsFixed(1)} kg';
+              final trendColor = gained >= 0 ? c.successFg : c.warningFg;
 
               return Column(
                 children: [
@@ -106,10 +110,7 @@ class _ChartContent extends ConsumerWidget {
                           show: true,
                           drawVerticalLine: false,
                           getDrawingHorizontalLine: (value) => FlLine(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .outline
-                                .withValues(alpha: 0.2),
+                            color: c.divider,
                             strokeWidth: 1,
                           ),
                         ),
@@ -120,7 +121,8 @@ class _ChartContent extends ConsumerWidget {
                               reservedSize: 40,
                               getTitlesWidget: (value, meta) => Text(
                                 '${value.toInt()}',
-                                style: const TextStyle(fontSize: 10),
+                                style: TextStyle(
+                                    fontSize: 10, color: c.inkMuted),
                               ),
                             ),
                           ),
@@ -138,7 +140,8 @@ class _ChartContent extends ConsumerWidget {
                                 return Text(
                                   DateFormat('MMM d')
                                       .format(history[idx].date),
-                                  style: const TextStyle(fontSize: 9),
+                                  style: TextStyle(
+                                      fontSize: 9, color: c.inkMuted),
                                 );
                               },
                             ),
@@ -153,8 +156,7 @@ class _ChartContent extends ConsumerWidget {
                           LineChartBarData(
                             spots: spots,
                             isCurved: true,
-                            color:
-                                Theme.of(context).colorScheme.primary,
+                            color: c.accent,
                             barWidth: 2.5,
                             dotData: FlDotData(
                               show: true,
@@ -162,9 +164,7 @@ class _ChartContent extends ConsumerWidget {
                                   (spot, percent, bar, index) =>
                                       FlDotCirclePainter(
                                 radius: 3,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primary,
+                                color: c.accent,
                                 strokeWidth: 0,
                               ),
                             ),
@@ -182,16 +182,14 @@ class _ChartContent extends ConsumerWidget {
                             ? Icons.trending_up
                             : Icons.trending_down,
                         size: 16,
-                        color:
-                            gained >= 0 ? Colors.green : Colors.orange,
+                        color: trendColor,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '$gainedLabel since first session',
                         style: TextStyle(
                           fontSize: 12,
-                          color:
-                              gained >= 0 ? Colors.green : Colors.orange,
+                          color: trendColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

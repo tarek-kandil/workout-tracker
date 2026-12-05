@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../providers/auth_providers.dart';
 import '../../../services/supabase_config.dart';
 import '../../../services/sync_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/glass_route.dart';
 import '../../../widgets/liquid_glass_container.dart';
 import '../../auth/auth_landing_screen.dart';
@@ -15,6 +16,7 @@ class AccountSyncCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     // Ensure SyncService is mounted and listening whenever Hub/Profile renders.
     ref.watch(syncServiceProvider);
     final user = ref.watch(authUserProvider).valueOrNull;
@@ -31,15 +33,13 @@ class AccountSyncCard extends ConsumerWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF2563EB).withValues(alpha: 0.18),
+                color: c.accentBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFF38BDF8).withValues(alpha: 0.30),
-                ),
+                border: Border.all(color: c.accentBorder),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.cloud_outlined,
-                color: Color(0xFF38BDF8),
+                color: c.accentInk,
                 size: 20,
               ),
             ),
@@ -48,15 +48,19 @@ class AccountSyncCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Cloud Backup',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: c.inkPrimary,
+                    ),
                   ),
                   Text(
                     'Not signed in',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.50),
+                      color: c.inkMuted,
                     ),
                   ),
                 ],
@@ -69,6 +73,9 @@ class AccountSyncCard extends ConsumerWidget {
                 );
               },
               style: FilledButton.styleFrom(
+                backgroundColor: c.accentBg,
+                foregroundColor: c.accentInk,
+                side: BorderSide(color: c.accentBorder),
                 minimumSize: const Size(84, 38),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
@@ -85,14 +92,14 @@ class AccountSyncCard extends ConsumerWidget {
     final email = user.email ?? 'Signed in';
     final initials = email.isNotEmpty ? email[0].toUpperCase() : 'U';
     final (statusDot, statusText) = switch (syncState.phase) {
-      SyncPhase.syncing => (const Color(0xFF38BDF8), 'Syncing…'),
-      SyncPhase.synced => (const Color(0xFF34D399), 'Synced'),
+      SyncPhase.syncing => (c.accentInk, 'Syncing…'),
+      SyncPhase.synced => (c.successFg, 'Synced'),
       SyncPhase.pendingOffline => (
-          const Color(0xFFFBBF24),
+          c.warningFg,
           'Offline · Pending sync',
         ),
-      SyncPhase.error => (const Color(0xFFF87171), 'Sync paused'),
-      SyncPhase.idle => (const Color(0xFF34D399), 'Connected'),
+      SyncPhase.error => (c.dangerFg, 'Sync paused'),
+      SyncPhase.idle => (c.successFg, 'Connected'),
     };
 
     return LiquidGlassContainer(
@@ -110,17 +117,15 @@ class AccountSyncCard extends ConsumerWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF2563EB).withValues(alpha: 0.28),
-                  border: Border.all(
-                    color: const Color(0xFF38BDF8).withValues(alpha: 0.42),
-                  ),
+                  color: c.accentBg,
+                  border: Border.all(color: c.accentBorder),
                 ),
                 child: Text(
                   initials,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
-                    color: Color(0xFF7DD3FC),
+                    color: c.accentInk,
                   ),
                 ),
               ),
@@ -133,9 +138,10 @@ class AccountSyncCard extends ConsumerWidget {
                       email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
+                        color: c.inkPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -183,7 +189,8 @@ class AccountSyncCard extends ConsumerWidget {
                   minimumSize: const Size(0, 34),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                  foregroundColor: c.inkPrimary,
+                  side: BorderSide(color: c.cardBorder),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -196,7 +203,7 @@ class AccountSyncCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: c.divider),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -213,7 +220,7 @@ class AccountSyncCard extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: c.inkSecondary,
                   ),
                 ),
               ),
@@ -226,12 +233,12 @@ class AccountSyncCard extends ConsumerWidget {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
+                    child: Text(
                       'Sign Out',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFFBBF24),
+                        color: c.warningFg,
                       ),
                     ),
                   ),
@@ -243,12 +250,12 @@ class AccountSyncCard extends ConsumerWidget {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
+                    child: Text(
                       'Delete Account',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFF87171),
+                        color: c.dangerFg,
                       ),
                     ),
                   ),

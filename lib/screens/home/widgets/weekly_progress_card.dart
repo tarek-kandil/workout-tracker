@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/weekly_progress_data.dart';
 import '../../../providers/home_providers.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/rir_conversion.dart';
 import '../../../widgets/liquid_glass_container.dart';
 
@@ -14,65 +15,59 @@ class WeeklyProgressCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final async = ref.watch(weeklyProgressProvider);
 
     return async.when(
-      loading: () => _skeleton(isDark),
+      loading: () => _skeleton(),
       error: (_, _) => const SizedBox.shrink(),
-      data: (data) => _card(context, isDark, data),
+      data: (data) => _card(context, data),
     );
   }
 
-  Widget _skeleton(bool isDark) => LiquidGlassContainer(
+  Widget _skeleton() => const LiquidGlassContainer(
         borderRadius: 18,
         blurSigma: 10,
-        tintColor: isDark
-            ? Colors.white.withValues(alpha: 0.07)
-            : Colors.white.withValues(alpha: 0.80),
-        padding: const EdgeInsets.all(14),
-        child: const SizedBox(height: 160),
+        padding: EdgeInsets.all(14),
+        child: SizedBox(height: 160),
       );
 
-  Widget _card(BuildContext context, bool isDark, WeeklyProgressData data) {
+  Widget _card(BuildContext context, WeeklyProgressData data) {
+    final c = context.colors;
     return LiquidGlassContainer(
       borderRadius: 18,
       blurSigma: 10,
-      tintColor: isDark
-          ? Colors.white.withValues(alpha: 0.07)
-          : Colors.white.withValues(alpha: 0.80),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionLabel('WEEKLY PROGRESS'),
+          _sectionLabel(c, 'WEEKLY PROGRESS'),
           const SizedBox(height: 10),
-          _volumeHero(data),
+          _volumeHero(c, data),
           const SizedBox(height: 12),
-          _sparkline(data.sparkline),
+          _sparkline(c, data.sparkline),
           const SizedBox(height: 14),
-          _statsStrip(context, data),
+          _statsStrip(c, data),
           const _Divider(),
           const SizedBox(height: 12),
-          _sectionLabel('MUSCLE BALANCE'),
+          _sectionLabel(c, 'MUSCLE BALANCE'),
           const SizedBox(height: 10),
-          _muscleBalance(data),
+          _muscleBalance(c, data),
         ],
       ),
     );
   }
 
-  Widget _sectionLabel(String text) => Text(
+  Widget _sectionLabel(AppSemanticColors c, String text) => Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
-          color: Color(0x4DFFFFFF),
+          color: c.inkMuted,
         ),
       );
 
-  Widget _volumeHero(WeeklyProgressData data) {
+  Widget _volumeHero(AppSemanticColors c, WeeklyProgressData data) {
     final delta = data.tonnageDeltaPct;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -86,11 +81,12 @@ class WeeklyProgressCard extends ConsumerWidget {
               children: [
                 Text(
                   _formatTonnage(data.tonnageKg),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -1,
                     height: 1,
+                    color: c.inkPrimary,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -98,7 +94,7 @@ class WeeklyProgressCard extends ConsumerWidget {
                   'kg',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: c.inkMuted,
                   ),
                 ),
               ],
@@ -108,34 +104,36 @@ class WeeklyProgressCard extends ConsumerWidget {
               'vs ${_formatTonnage(data.lastWeekTonnageKg)} kg last week',
               style: TextStyle(
                 fontSize: 10,
-                color: Colors.white.withValues(alpha: 0.30),
+                color: c.inkSubtle,
               ),
             ),
           ],
         ),
         const Spacer(),
-        if (delta != null) _trendPill(delta),
+        if (delta != null) _trendPill(c, delta),
       ],
     );
   }
 
-  Widget _trendPill(double pct) {
+  Widget _trendPill(AppSemanticColors c, double pct) {
     final isUp = pct >= 0;
-    final color = isUp ? const Color(0xFF34C759) : const Color(0xFFFF453A);
+    final fg = isUp ? c.successFg : c.dangerFg;
+    final bg = isUp ? c.successBg : c.dangerBg;
+    final border = isUp ? c.successBorder : c.dangerBorder;
     final label = '${isUp ? '↑' : '↓'} ${pct.abs().toStringAsFixed(1)}%';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: bg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.30)),
+        border: Border.all(color: border),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: color,
+          color: fg,
         ),
       ),
     );
@@ -143,7 +141,7 @@ class WeeklyProgressCard extends ConsumerWidget {
 
   String _formatTonnage(double kg) => _formatTonnageStatic(kg);
 
-  Widget _sparkline(List<double> weeks) {
+  Widget _sparkline(AppSemanticColors c, List<double> weeks) {
     final maxVal = weeks.fold(0.0, (a, b) => a > b ? a : b);
     return SizedBox(
       height: 32,
@@ -152,7 +150,9 @@ class WeeklyProgressCard extends ConsumerWidget {
         children: List.generate(weeks.length, (i) {
           final isCurrent = i == weeks.length - 1;
           final frac = maxVal > 0 ? weeks[i] / maxVal : 0.0;
-          final alpha = isCurrent ? 1.0 : (0.20 + (i / (weeks.length - 2)) * 0.20).clamp(0.20, 0.40);
+          final alpha = isCurrent
+              ? 1.0
+              : (0.20 + (i / (weeks.length - 2)) * 0.20).clamp(0.20, 0.40);
           return Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2.5),
@@ -161,8 +161,9 @@ class WeeklyProgressCard extends ConsumerWidget {
                 alignment: Alignment.bottomCenter,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: alpha),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                    color: c.accent.withValues(alpha: alpha),
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(3)),
                   ),
                 ),
               ),
@@ -173,13 +174,13 @@ class WeeklyProgressCard extends ConsumerWidget {
     );
   }
 
-  Widget _statsStrip(BuildContext context, WeeklyProgressData data) {
+  Widget _statsStrip(AppSemanticColors c, WeeklyProgressData data) {
     final tiles = <Widget>[
       _StripTile(
         value: '${data.sessionCount}',
         label: 'Sessions',
         delta: 'of ${data.plannedSessions} planned',
-        deltaColor: Colors.white.withValues(alpha: 0.25),
+        deltaColor: c.inkSubtle,
       ),
     ];
 
@@ -198,8 +199,8 @@ class WeeklyProgressCard extends ConsumerWidget {
         deltaColor: rirDelta == null
             ? null
             : rirDelta < 0
-                ? const Color(0xFFFF9F0A)
-                : const Color(0xFF34C759),
+                ? c.warningFg
+                : c.successFg,
       ));
     }
 
@@ -210,9 +211,7 @@ class WeeklyProgressCard extends ConsumerWidget {
       delta: setsDelta == 0
           ? null
           : '${setsDelta > 0 ? '↑' : '↓'} ${setsDelta.abs()} sets',
-      deltaColor: setsDelta >= 0
-          ? const Color(0xFF34C759)
-          : const Color(0xFFFF453A),
+      deltaColor: setsDelta >= 0 ? c.successFg : c.dangerFg,
     ));
 
     return Row(
@@ -223,7 +222,7 @@ class WeeklyProgressCard extends ConsumerWidget {
     );
   }
 
-  Widget _muscleBalance(WeeklyProgressData data) {
+  Widget _muscleBalance(AppSemanticColors c, WeeklyProgressData data) {
     final max = data.maxGroupTonnage;
     return Column(
       children: [
@@ -231,7 +230,8 @@ class WeeklyProgressCard extends ConsumerWidget {
           label: 'Push',
           tonnageKg: data.pushTonnageKg,
           sets: data.pushSets,
-          color: const Color(0xFF6366F1),
+          color: c.accent,
+          textColor: c.accentInk,
           fraction: max > 0 ? data.pushTonnageKg / max : 0,
         ),
         const SizedBox(height: 7),
@@ -239,7 +239,8 @@ class WeeklyProgressCard extends ConsumerWidget {
           label: 'Pull',
           tonnageKg: data.pullTonnageKg,
           sets: data.pullSets,
-          color: const Color(0xFF32ADE6),
+          color: c.infoFg,
+          textColor: c.infoFg,
           fraction: max > 0 ? data.pullTonnageKg / max : 0,
         ),
         const SizedBox(height: 7),
@@ -247,7 +248,8 @@ class WeeklyProgressCard extends ConsumerWidget {
           label: 'Legs',
           tonnageKg: data.legsTonnageKg,
           sets: data.legsSets,
-          color: const Color(0xFF34C759),
+          color: c.successFg,
+          textColor: c.successFg,
           fraction: max > 0 ? data.legsTonnageKg / max : 0,
         ),
       ],
@@ -270,26 +272,31 @@ class _StripTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: c.subtleFill,
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: c.subtleBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             value,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1),
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                height: 1,
+                color: c.inkPrimary),
           ),
           const SizedBox(height: 3),
           Text(
             label,
             style: TextStyle(
               fontSize: 8.5,
-              color: Colors.white.withValues(alpha: 0.30),
+              color: c.inkSubtle,
               letterSpacing: 0.4,
             ),
           ),
@@ -300,7 +307,7 @@ class _StripTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
-                color: deltaColor ?? Colors.white.withValues(alpha: 0.3),
+                color: deltaColor ?? c.inkSubtle,
               ),
             ),
           ],
@@ -315,6 +322,7 @@ class _MuscleBar extends StatelessWidget {
   final double tonnageKg;
   final int sets;
   final Color color;
+  final Color textColor;
   final double fraction;
 
   const _MuscleBar({
@@ -322,11 +330,13 @@ class _MuscleBar extends StatelessWidget {
     required this.tonnageKg,
     required this.sets,
     required this.color,
+    required this.textColor,
     required this.fraction,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Row(
       children: [
         SizedBox(
@@ -336,7 +346,7 @@ class _MuscleBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.5),
+              color: c.inkMuted,
             ),
           ),
         ),
@@ -349,7 +359,7 @@ class _MuscleBar extends StatelessWidget {
               child: Stack(
                 children: [
                   ColoredBox(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: c.subtleFillStrong,
                     child: const SizedBox.expand(),
                   ),
                   if (fraction > 0)
@@ -372,7 +382,7 @@ class _MuscleBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: color,
+              color: textColor,
             ),
           ),
         ),
@@ -384,7 +394,7 @@ class _MuscleBar extends StatelessWidget {
             textAlign: TextAlign.right,
             style: TextStyle(
               fontSize: 9,
-              color: Colors.white.withValues(alpha: 0.30),
+              color: c.inkSubtle,
             ),
           ),
         ),
@@ -400,6 +410,6 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 1,
         margin: const EdgeInsets.symmetric(vertical: 14),
-        color: Colors.white.withValues(alpha: 0.06),
+        color: context.colors.divider,
       );
 }

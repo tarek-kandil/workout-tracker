@@ -11,6 +11,7 @@ import '../../providers/exercise_providers.dart';
 import '../../providers/home_providers.dart';
 import '../../providers/muscle_volume_provider.dart';
 import '../../providers/next_workout_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../utils/exercise_deduplicator.dart';
 import '../../widgets/glass_background.dart';
@@ -105,12 +106,13 @@ class _ExerciseLibraryScreenState
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141428),
+      backgroundColor: context.colors.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
+          final c = ctx.colors;
           final primarySeed = assignments
               .where((a) => a.role == ExerciseMuscleRole.primary)
               .firstOrNull;
@@ -132,7 +134,7 @@ class _ExerciseLibraryScreenState
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: c.inkSubtle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -174,7 +176,7 @@ class _ExerciseLibraryScreenState
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1,
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: c.inkSubtle,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -185,8 +187,8 @@ class _ExerciseLibraryScreenState
                         style: TextStyle(
                           fontSize: 11,
                           color: existing != null && existing.muscleNeedsReview
-                              ? const Color(0xFFFBBF24)
-                              : Colors.white.withValues(alpha: 0.25),
+                              ? c.warningFg
+                              : c.inkSubtle,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -202,7 +204,7 @@ class _ExerciseLibraryScreenState
                               'No muscles assigned yet',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.white.withValues(alpha: 0.4),
+                                color: c.inkMuted,
                               ),
                             )
                           else ...[
@@ -236,13 +238,13 @@ class _ExerciseLibraryScreenState
                       ),
 
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'TRACKING MODE',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.0,
-                          color: Colors.white54,
+                          color: c.inkMuted,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -392,7 +394,7 @@ class _ExerciseLibraryScreenState
     final target = await showModalBottomSheet<Exercise>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141428),
+      backgroundColor: context.colors.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -646,8 +648,8 @@ class _AssignmentPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        isPrimary ? const Color(0xFF818CF8) : Colors.white.withValues(alpha: 0.6);
+    final c = context.colors;
+    final color = isPrimary ? c.accentInk : c.inkMuted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -683,6 +685,7 @@ class _ExerciseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -693,12 +696,12 @@ class _ExerciseRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: c.subtleFill,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: exercise.muscleNeedsReview
-                    ? const Color(0xFFFBBF24).withValues(alpha: 0.4)
-                    : Colors.white.withValues(alpha: 0.09),
+                    ? c.warningFg.withValues(alpha: 0.4)
+                    : c.subtleBorder,
                 width: 1.5,
               ),
             ),
@@ -717,7 +720,7 @@ class _ExerciseRow extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
                           color: exercise.archived
-                              ? Colors.white.withValues(alpha: 0.55)
+                              ? c.inkMuted
                               : null,
                         ),
                       ),
@@ -762,7 +765,7 @@ class _ExerciseRow extends StatelessWidget {
                       icon: Icon(
                         Icons.merge_type_rounded,
                         size: 19,
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: c.inkMuted,
                       ),
                       tooltip: 'Merge into another exercise',
                       visualDensity: VisualDensity.compact,
@@ -794,7 +797,7 @@ class _ExerciseRow extends StatelessWidget {
                     'Not tracked for muscle volume',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: c.inkSubtle,
                     ),
                   ),
                 ],
@@ -815,6 +818,8 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final fg = c.readableTint(color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -826,7 +831,7 @@ class _Badge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 10, color: color),
+            Icon(icon, size: 10, color: fg),
             const SizedBox(width: 3),
           ],
           Text(
@@ -834,7 +839,7 @@ class _Badge extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
-              color: color,
+              color: fg,
             ),
           ),
         ],
@@ -857,7 +862,7 @@ class _MuscleGroupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isNeedsReview
-        ? const Color(0xFFFBBF24)
+        ? context.colors.warningFg
         : Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
@@ -913,6 +918,7 @@ class _MergeTargetPickerSheetState extends State<_MergeTargetPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final filtered = _query.isEmpty
         ? widget.candidates
         : widget.candidates
@@ -933,7 +939,7 @@ class _MergeTargetPickerSheetState extends State<_MergeTargetPickerSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: c.inkSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -955,7 +961,7 @@ class _MergeTargetPickerSheetState extends State<_MergeTargetPickerSheet> {
               'Pick the exercise that should receive all logged sets, WOD entries, challenges, and notes.',
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.white.withValues(alpha: 0.55),
+                color: c.inkMuted,
               ),
             ),
           ),
@@ -986,7 +992,7 @@ class _MergeTargetPickerSheetState extends State<_MergeTargetPickerSheet> {
                     child: Text(
                       'No matching target exercises',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: c.inkMuted,
                       ),
                     ),
                   )
@@ -1008,10 +1014,10 @@ class _MergeTargetPickerSheetState extends State<_MergeTargetPickerSheet> {
                           ),
                         ),
                         trailing: item.canonicalKey != null
-                            ? const Icon(
+                            ? Icon(
                                 Icons.verified_rounded,
                                 size: 16,
-                                color: Color(0xFF34D399),
+                                color: c.successFg,
                               )
                             : null,
                         onTap: () => Navigator.pop(ctx, item),

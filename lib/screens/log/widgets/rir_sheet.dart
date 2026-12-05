@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/rir_conversion.dart';
 
 /// Which context the sheet is being shown in — controls title/subtitle
@@ -73,17 +74,21 @@ class _RirSheetState extends State<RirSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final isTarget = widget.mode == RirSheetMode.target;
     final title = isTarget ? 'Target RIR' : 'How many reps were left?';
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1E2030), Color(0xFF0F172A)],
+          colors: c.isDark
+              ? const [Color(0xFF1E2030), Color(0xFF0F172A)]
+              : [c.elevatedBg, c.modalBg],
         ),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        border: Border(top: BorderSide(color: c.cardBorder)),
       ),
       padding: EdgeInsets.only(
         left: 20,
@@ -99,34 +104,34 @@ class _RirSheetState extends State<RirSheet> {
             height: 4,
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: c.inkSubtle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           Text(title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800, color: Colors.white)),
+                  fontWeight: FontWeight.w800, color: c.inkPrimary)),
           const SizedBox(height: 4),
           Text(
             isTarget
                 ? 'How hard this should be. Most working sets use 1–3 RIR.'
                 : 'Set ${widget.setNumber} · ${widget.exerciseName} · optional',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10, color: Colors.white38),
+            style: TextStyle(fontSize: 10, color: c.inkSubtle),
           ),
           const SizedBox(height: 14),
-          const Divider(color: Colors.white12, height: 1),
+          Divider(color: c.divider, height: 1),
           const SizedBox(height: 14),
           if (_showHint) ...[
             _TransitionHint(onDismiss: _dismissHint),
             const SizedBox(height: 12),
           ],
-          const Text(
+          Text(
             'Lower RIR = harder · 0 = failure',
             style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: Colors.white38,
+                color: c.inkSubtle,
                 letterSpacing: 0.3),
           ),
           const SizedBox(height: 10),
@@ -139,10 +144,10 @@ class _RirSheetState extends State<RirSheet> {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: _selected == null
-                ? const Text(
+                ? Text(
                     'Tap to log · swipe down to skip',
-                    key: ValueKey('hint'),
-                    style: TextStyle(fontSize: 9, color: Colors.white24),
+                    key: const ValueKey('hint'),
+                    style: TextStyle(fontSize: 9, color: c.inkSubtle),
                   )
                 : _SelectedSummary(key: ValueKey(_selected), rir: _selected!),
           ),
@@ -209,7 +214,8 @@ class _RirChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = value == null ? Colors.white54 : rirColor(value!);
+    final c = context.colors;
+    final color = value == null ? c.inkMuted : rirColor(value!, isDark: c.isDark);
     final label = value == null ? 'None' : fmtRir(value!);
     final semanticsLabel = value == null
         ? 'Clear RIR, effort not recorded'
@@ -228,11 +234,11 @@ class _RirChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? color.withValues(alpha: 0.22)
-                : Colors.white.withValues(alpha: 0.07),
+                : c.subtleFill,
             border: Border.all(
               color: isSelected
                   ? color.withValues(alpha: 0.9)
-                  : Colors.white.withValues(alpha: 0.10),
+                  : c.subtleBorder,
               width: isSelected ? 1.5 : 1,
             ),
             borderRadius: BorderRadius.circular(11),
@@ -240,7 +246,7 @@ class _RirChip extends StatelessWidget {
           child: Center(
             child: value == null
                 ? Icon(Icons.remove_circle_outline,
-                    size: 18, color: isSelected ? color : Colors.white38)
+                    size: 18, color: isSelected ? color : c.inkSubtle)
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -257,7 +263,7 @@ class _RirChip extends StatelessWidget {
                               : FontWeight.w600,
                           color: isSelected
                               ? color
-                              : Colors.white.withValues(alpha: 0.7),
+                              : c.inkSecondary,
                         ),
                       ),
                     ],
@@ -275,18 +281,19 @@ class _TransitionHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        color: c.subtleFill,
+        border: Border.all(color: c.subtleBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.swap_vert_rounded, size: 16, color: Colors.white54),
+          Icon(Icons.swap_vert_rounded, size: 16, color: c.inkMuted),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -294,15 +301,15 @@ class _TransitionHint extends StatelessWidget {
               'RIR = 10 − RPE.',
               style: TextStyle(
                   fontSize: 10,
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: c.inkMuted,
                   height: 1.3),
             ),
           ),
           GestureDetector(
             onTap: onDismiss,
-            child: const Padding(
-              padding: EdgeInsets.only(left: 6),
-              child: Icon(Icons.close, size: 14, color: Colors.white38),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Icon(Icons.close, size: 14, color: c.inkSubtle),
             ),
           ),
         ],
@@ -317,7 +324,8 @@ class _SelectedSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = rirColor(rir);
+    final c = context.colors;
+    final color = rirColor(rir, isDark: c.isDark);
     final micro = rirMicrocopy[rir] ?? '';
     return Container(
       width: double.infinity,
@@ -330,7 +338,7 @@ class _SelectedSummary extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(micro, style: const TextStyle(fontSize: 10, color: Colors.white54)),
+          Text(micro, style: TextStyle(fontSize: 10, color: c.inkMuted)),
           Text(
             '${fmtRir(rir)} RIR',
             style: TextStyle(

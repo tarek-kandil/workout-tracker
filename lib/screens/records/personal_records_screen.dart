@@ -18,6 +18,7 @@ import '../../widgets/glass_route.dart';
 import '../../widgets/liquid_glass_container.dart';
 import '../history/session_detail_screen.dart';
 import 'exercise_history_screen.dart';
+import '../../theme/app_theme.dart';
 
 class PersonalRecordsScreen extends ConsumerStatefulWidget {
   const PersonalRecordsScreen({super.key});
@@ -191,6 +192,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
     PersonalRecordEntry? existingPr,
     ExerciseLiftGoal? existingGoal,
   }) async {
+    final c = context.colors;
     final defaultWeight = existingGoal?.targetWeightKg ??
         (existingPr != null && existingPr.maxWeightKg > 0
             ? ((existingPr.maxWeightKg + 5.0) * 2).round() / 2.0
@@ -221,7 +223,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                         'Current PR: ${_fmtW(existingPr.maxWeightKg)} kg  (Est. 1RM ~${_fmtW(existingPr.estimatedOneRm)} kg)',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.7),
+                          color: c.inkSecondary,
                         ),
                       ),
                     ),
@@ -298,6 +300,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
     required Map<int, List<ExerciseMuscle>> muscleMap,
     required Future<void> Function(Exercise chosen) onChosen,
   }) async {
+    final c = context.colors;
     // Only non-archived, non-timed, non-cardio exercises
     final weighted = allExercises
         .where((e) =>
@@ -310,7 +313,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
     final chosen = await showModalBottomSheet<Exercise>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141826),
+      backgroundColor: c.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -339,7 +342,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                         width: 38,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: c.inkSubtle,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -361,7 +364,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                         prefixIcon: const Icon(Icons.search, size: 18),
                         isDense: true,
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.06),
+                        fillColor: c.subtleFill,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -375,7 +378,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                               child: Text(
                                 'No exercises matching "$filter".',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.45),
+                                  color: c.inkMuted,
                                 ),
                               ),
                             )
@@ -407,7 +410,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       color:
-                                          Colors.white.withValues(alpha: 0.55),
+                                          c.inkMuted,
                                     ),
                                   ),
                                   trailing: existingGoal != null
@@ -415,17 +418,17 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8, vertical: 4),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF34D399)
+                                            color: c.successFg
                                                 .withValues(alpha: 0.16),
                                             borderRadius:
                                                 BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             'Goal: ${_fmtW(existingGoal.targetWeightKg)} × ${existingGoal.targetReps}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
-                                              color: Color(0xFF34D399),
+                                              color: c.successFg,
                                             ),
                                           ),
                                         )
@@ -588,6 +591,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
     required Map<int, Exercise> exerciseById,
     required Map<int, List<ExerciseMuscle>> muscleMap,
   }) {
+    final c = context.colors;
     // Filter out goals belonging to archived/deleted exercises
     final goalEntries = goalsMap.values
         .where(
@@ -610,14 +614,14 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'PINNED LIFT GOALS',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
-                  color: Colors.white54,
+                  color: c.inkMuted,
                 ),
               ),
             ),
@@ -660,10 +664,10 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.flag_rounded,
-                        color: Color(0xFF34D399), size: 22),
+                        color: c.successFg, size: 22),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -682,7 +686,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.4,
-                    color: Colors.white.withValues(alpha: 0.65),
+                    color: c.inkSecondary,
                   ),
                 ),
                 if (suggestedLifts.isNotEmpty) ...[
@@ -693,7 +697,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.9,
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: c.inkMuted,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -824,6 +828,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
     required MilestonePrefs milestonePrefs,
     required double bodyweightKg,
   }) {
+    final c = context.colors;
     // Candidate exercises: default compound lifts with logged sets + any explicitly included
     final defaultCandidates = records
         .where((r) => !r.isTimed && _isCompoundMilestoneLift(r.exerciseName))
@@ -898,7 +903,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                   'Drag to reorder · Swipe or tap × to remove',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: c.inkMuted,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -943,7 +948,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: c.inkSecondary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -1034,6 +1039,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
     required Map<int, List<ExerciseMuscle>> muscleMap,
     required double bodyweightKg,
   }) {
+    final c = context.colors;
     // Filter by muscle region first
     var filtered = records.where((r) {
       if (_selectedRegion == 'All') return true;
@@ -1148,7 +1154,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.06),
+              fillColor: c.subtleFill,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -1176,12 +1182,12 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                   decoration: BoxDecoration(
                     color: selected
                         ? accent.withValues(alpha: 0.22)
-                        : Colors.white.withValues(alpha: 0.06),
+                        : c.subtleFill,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: selected
                           ? accent.withValues(alpha: 0.65)
-                          : Colors.white.withValues(alpha: 0.1),
+                          : c.subtleFillStrong,
                     ),
                   ),
                   child: Text(
@@ -1192,7 +1198,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                           selected ? FontWeight.w800 : FontWeight.w600,
                       color: selected
                           ? accent
-                          : Colors.white.withValues(alpha: 0.7),
+                          : c.inkSecondary,
                     ),
                   ),
                 ),
@@ -1211,7 +1217,7 @@ class _PersonalRecordsScreenState extends ConsumerState<PersonalRecordsScreen> {
                         : 'No matching lifts found.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: c.inkMuted,
                     ),
                   ),
                 )
@@ -1290,13 +1296,14 @@ class _SegmentedBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final accent = Theme.of(context).colorScheme.primary;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: c.subtleFill,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: c.subtleFillStrong),
       ),
       child: Row(
         children: [
@@ -1328,7 +1335,7 @@ class _SegmentedBar extends StatelessWidget {
                           size: 13.5,
                           color: selectedIndex == i
                               ? accent
-                              : Colors.white.withValues(alpha: 0.55),
+                              : c.inkMuted,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -1340,7 +1347,7 @@ class _SegmentedBar extends StatelessWidget {
                                 : FontWeight.w600,
                             color: selectedIndex == i
                                 ? Colors.white
-                                : Colors.white.withValues(alpha: 0.6),
+                                : c.inkMuted,
                           ),
                         ),
                       ],
@@ -1383,6 +1390,7 @@ class _PinnedGoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final currentOneRm = pr?.estimatedOneRm ?? 0.0;
     final currentCapAtTargetReps =
         currentOneRm > 0 ? _estForReps(currentOneRm, goal.targetReps) : 0.0;
@@ -1398,7 +1406,7 @@ class _PinnedGoalCard extends StatelessWidget {
         (goal.targetWeightKg - currentCapAtTargetReps).clamp(0.0, 999.0);
 
     final statusColor =
-        achieved ? const Color(0xFF34D399) : const Color(0xFF38BDF8);
+        achieved ? c.successFg : c.accentInk;
 
     return GestureDetector(
       onTap: onOpenHistory,
@@ -1428,7 +1436,7 @@ class _PinnedGoalCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 2.5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: c.subtleFillStrong,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -1436,7 +1444,7 @@ class _PinnedGoalCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: c.inkSecondary,
                           ),
                         ),
                       ),
@@ -1481,10 +1489,10 @@ class _PinnedGoalCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: c.subtleFill,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: c.subtleFillStrong,
                       ),
                     ),
                     child: Column(
@@ -1496,7 +1504,7 @@ class _PinnedGoalCard extends StatelessWidget {
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.7,
-                            color: Colors.white.withValues(alpha: 0.45),
+                            color: c.inkMuted,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -1515,7 +1523,7 @@ class _PinnedGoalCard extends StatelessWidget {
                             'Heaviest PR: ${_fmtW(pr!.maxWeightKg)} kg',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: c.inkMuted,
                             ),
                           ),
                         ],
@@ -1561,7 +1569,7 @@ class _PinnedGoalCard extends StatelessWidget {
                           'Est. 1RM ~${_fmtW(goal.targetOneRm)} kg',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withValues(alpha: 0.55),
+                            color: c.inkMuted,
                           ),
                         ),
                       ],
@@ -1578,7 +1586,7 @@ class _PinnedGoalCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: rawPct.clamp(0.0, 1.0),
                 minHeight: 8,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                backgroundColor: c.subtleFillStrong,
                 valueColor: AlwaysStoppedAnimation<Color>(statusColor),
               ),
             ),
@@ -1642,6 +1650,7 @@ class _MilestoneCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final tiers = _tiersForLift(pr.exerciseName);
     final ratio =
         bodyweightKg > 0 ? pr.estimatedOneRm / bodyweightKg : 0.0;
@@ -1699,7 +1708,7 @@ class _MilestoneCard extends StatelessWidget {
                         child: Icon(
                           Icons.drag_indicator_rounded,
                           size: 20,
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: c.inkMuted,
                         ),
                       ),
                     ),
@@ -1733,7 +1742,7 @@ class _MilestoneCard extends StatelessWidget {
                       icon: Icon(
                         Icons.close_rounded,
                         size: 18,
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: c.inkMuted,
                       ),
                       visualDensity: VisualDensity.compact,
                       constraints:
@@ -1753,15 +1762,15 @@ class _MilestoneCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: c.inkSecondary,
                       ),
                     ),
                     Text(
                       'Next: ${nextTierMultiplier.toStringAsFixed(2)}× BW (${_fmtW(nextTargetKg)} kg)',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF38BDF8),
+                        color: c.accentInk,
                       ),
                     ),
                   ],
@@ -1772,7 +1781,7 @@ class _MilestoneCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: tierProgress,
                     minHeight: 7,
-                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+                    backgroundColor: c.subtleFillStrong,
                     valueColor: const AlwaysStoppedAnimation<Color>(
                         Color(0xFFA78BFA)),
                   ),
@@ -1782,7 +1791,7 @@ class _MilestoneCard extends StatelessWidget {
                   '${_fmtW(awayKg)} kg 1RM to reach next bodyweight milestone',
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: c.inkMuted,
                   ),
                 ),
               ],
@@ -1803,6 +1812,7 @@ class _RegionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final accent = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
@@ -1830,7 +1840,7 @@ class _RegionHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: c.subtleFill,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -1838,7 +1848,7 @@ class _RegionHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: c.inkMuted,
                 ),
               ),
             ),
@@ -1900,6 +1910,7 @@ class _LiftRecordTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final accent = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -1918,7 +1929,7 @@ class _LiftRecordTile extends ConsumerWidget {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: goal != null
-                    ? const Color(0xFF34D399).withValues(alpha: 0.35)
+                    ? c.successFg.withValues(alpha: 0.35)
                     : Theme.of(context)
                         .colorScheme
                         .outline
@@ -1994,8 +2005,8 @@ class _LiftRecordTile extends ConsumerWidget {
                           goal != null ? Icons.flag : Icons.flag_outlined,
                           size: 18,
                           color: goal != null
-                              ? const Color(0xFF34D399)
-                              : Colors.white38,
+                              ? c.successFg
+                              : c.inkSubtle,
                         ),
                         tooltip: 'Set Target Goal',
                         onPressed: onSetGoal,
@@ -2026,7 +2037,7 @@ class _LiftRecordTile extends ConsumerWidget {
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.2,
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: c.inkSecondary,
                         ),
                       ),
                     ),
@@ -2036,7 +2047,7 @@ class _LiftRecordTile extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.52),
+                          color: c.inkMuted,
                         ),
                       )
                     else if (record.isBodyweightReps)
@@ -2045,7 +2056,7 @@ class _LiftRecordTile extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.52),
+                          color: c.inkMuted,
                         ),
                       )
                     else if (record.isTimed)
@@ -2054,7 +2065,7 @@ class _LiftRecordTile extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.52),
+                          color: c.inkMuted,
                         ),
                       ),
                     if (record.isWeightedReps && goal != null)
@@ -2062,19 +2073,19 @@ class _LiftRecordTile extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF34D399).withValues(alpha: 0.12),
+                          color: c.successFg.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color:
-                                const Color(0xFF34D399).withValues(alpha: 0.3),
+                                c.successFg.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Text(
                           'Goal: ${_fmtW(goal!.targetWeightKg)} kg × ${goal!.targetReps}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF34D399),
+                            color: c.successFg,
                           ),
                         ),
                       ),
@@ -2094,10 +2105,10 @@ class _LiftRecordTile extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: c.subtleFill,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.07),
+                                  color: c.subtleFill,
                                 ),
                               ),
                               child: Row(
@@ -2118,7 +2129,7 @@ class _LiftRecordTile extends ConsumerWidget {
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w700,
                                       color:
-                                          Colors.white.withValues(alpha: 0.8),
+                                          c.inkSecondary,
                                     ),
                                   ),
                                 ],
@@ -2146,6 +2157,7 @@ class _EmbeddedSessionHistoryTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final sessionsAsync = ref.watch(sessionHistoryProvider);
     final statsAsync = ref.watch(allSessionStatsProvider);
 
@@ -2157,7 +2169,7 @@ class _EmbeddedSessionHistoryTab extends ConsumerWidget {
           return Center(
             child: Text(
               'No workout sessions logged yet.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.45)),
+              style: TextStyle(color: c.inkMuted),
             ),
           );
         }
@@ -2236,6 +2248,7 @@ class _MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Column(
       children: [
         Text(
@@ -2252,7 +2265,7 @@ class _MiniStat extends StatelessWidget {
             fontSize: 9.5,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.8,
-            color: Colors.white.withValues(alpha: 0.48),
+            color: c.inkMuted,
           ),
         ),
       ],
@@ -2273,6 +2286,7 @@ class _CompactSessionLogTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final s = entry.session;
     final d = s.date;
     const months = [
@@ -2338,7 +2352,7 @@ class _CompactSessionLogTile extends StatelessWidget {
                           : dateStr,
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: c.inkMuted,
                       ),
                     ),
                   ],
@@ -2365,7 +2379,7 @@ class _CompactSessionLogTile extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: Colors.white.withValues(alpha: 0.35),
+                color: c.inkSubtle,
               ),
             ],
           ),

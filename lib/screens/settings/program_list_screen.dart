@@ -5,16 +5,10 @@ import '../../database/app_database.dart';
 import '../../providers/program_providers.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/next_workout_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_route.dart';
 import 'program_setup_screen.dart';
-
-// ── Colours ───────────────────────────────────────────────────────────────────
-const _indigo = Color(0xFF6366F1);
-const _indigoLight = Color(0xFF818CF8);
-const _blue = Color(0xFF32ADE6);
-const _blueLight = Color(0xFF67C9E8);
-const _red = Color(0xFFFF453A);
 
 class ProgramListScreen extends ConsumerStatefulWidget {
   final bool autoPromptCreate;
@@ -43,11 +37,12 @@ class _ProgramListScreenState extends ConsumerState<ProgramListScreen> {
   @override
   Widget build(BuildContext context) {
     final programsAsync = ref.watch(allProgramsProvider);
+    final c = context.colors;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Programs')),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: _indigo,
+        backgroundColor: c.accent,
         foregroundColor: Colors.white,
         elevation: 0,
         icon: const Icon(Icons.add),
@@ -70,7 +65,7 @@ class _ProgramListScreenState extends ConsumerState<ProgramListScreen> {
                     children: [
                       Icon(Icons.fitness_center,
                           size: 64,
-                          color: Colors.white.withValues(alpha: 0.3)),
+                          color: c.inkSubtle),
                       const SizedBox(height: 16),
                       Text(
                         'No programs yet',
@@ -78,7 +73,7 @@ class _ProgramListScreenState extends ConsumerState<ProgramListScreen> {
                             .textTheme
                             .titleMedium
                             ?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: c.inkMuted,
                             ),
                       ),
                       const SizedBox(height: 16),
@@ -226,6 +221,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 0, 10),
       child: Text(
@@ -233,7 +229,7 @@ class _SectionLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: Colors.white.withValues(alpha: 0.3),
+          color: c.inkSubtle,
           letterSpacing: 1.1,
         ),
       ),
@@ -275,6 +271,7 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
   Widget build(BuildContext context) {
     final status = widget.program.status;
     final hasChip = status == 0 || status == 1;
+    final c = context.colors;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -292,9 +289,8 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
               // ── Card body ─────────────────────────────────────────
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
-                  border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.13)),
+                  color: c.cardFill,
+                  border: Border.all(color: c.cardBorder),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Stack(
@@ -309,9 +305,9 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              Colors.white.withValues(alpha: 0),
-                              Colors.white.withValues(alpha: 0.18),
-                              Colors.white.withValues(alpha: 0),
+                              c.cardBorder.withValues(alpha: 0),
+                              c.cardBorder,
+                              c.cardBorder.withValues(alpha: 0),
                             ],
                           ),
                         ),
@@ -354,8 +350,7 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w500,
-                                          color: Colors.white
-                                              .withValues(alpha: 0.4),
+                                          color: c.inkMuted,
                                         ),
                                         overflow:
                                             TextOverflow.ellipsis,
@@ -370,8 +365,8 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
                                     child: FilledButton.tonalIcon(
                                       style: FilledButton.styleFrom(
                                         backgroundColor:
-                                            _indigo.withValues(alpha: 0.22),
-                                        foregroundColor: _indigoLight,
+                                            c.accentBg,
+                                        foregroundColor: c.accentInk,
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 6),
                                         minimumSize: const Size(0, 32),
@@ -395,7 +390,7 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
                                   icon: Icon(
                                     Icons.delete_outline,
                                     size: 18,
-                                    color: _red.withValues(alpha: 0.55),
+                                    color: c.dangerFg.withValues(alpha: 0.7),
                                   ),
                                   onPressed: () =>
                                       _confirmDelete(context),
@@ -403,8 +398,7 @@ class _ProgramTileState extends ConsumerState<_ProgramTile> {
                                 Icon(
                                   Icons.chevron_right,
                                   size: 18,
-                                  color:
-                                      Colors.white.withValues(alpha: 0.2),
+                                  color: c.inkSubtle,
                                 ),
                               ],
                             ),
@@ -494,23 +488,24 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final Color badgeBg;
     final Color? badgeBorder;
     final Color iconColor;
 
     switch (status) {
       case 0: // active
-        badgeBg = _indigo.withValues(alpha: 0.2);
-        badgeBorder = _indigo.withValues(alpha: 0.3);
-        iconColor = _indigoLight;
+        badgeBg = c.accentBg;
+        badgeBorder = c.accentBorder;
+        iconColor = c.accentInk;
       case 1: // completed
-        badgeBg = _blue.withValues(alpha: 0.15);
-        badgeBorder = _blue.withValues(alpha: 0.25);
-        iconColor = _blueLight;
+        badgeBg = c.infoBg;
+        badgeBorder = c.infoBorder;
+        iconColor = c.infoFg;
       default: // draft
-        badgeBg = Colors.white.withValues(alpha: 0.07);
-        badgeBorder = Colors.white.withValues(alpha: 0.12);
-        iconColor = Colors.white.withValues(alpha: 0.3);
+        badgeBg = c.subtleFill;
+        badgeBorder = c.subtleBorder;
+        iconColor = c.inkSubtle;
     }
 
     return Container(
@@ -534,19 +529,20 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     if (status == 0) {
       // Active — gradient pill
       return Container(
         padding:
             const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [_indigo, _indigoLight],
+          gradient: LinearGradient(
+            colors: [c.accent, c.accentSecondary],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: _indigo.withValues(alpha: 0.4),
+              color: c.accent.withValues(alpha: 0.4),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -568,16 +564,16 @@ class _StatusChip extends StatelessWidget {
       padding:
           const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: _blue.withValues(alpha: 0.18),
-        border: Border.all(color: _blue.withValues(alpha: 0.3)),
+        color: c.infoBg,
+        border: Border.all(color: c.infoBorder),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Text(
+      child: Text(
         '✓ Completed',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w800,
-          color: _blueLight,
+          color: c.infoFg,
         ),
       ),
     );
@@ -593,6 +589,7 @@ class _ProgressBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentWeekAsync = ref.watch(currentProgramWeekProvider);
+    final c = context.colors;
 
     return currentWeekAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -609,10 +606,10 @@ class _ProgressBar extends ConsumerWidget {
             children: [
               Text(
                 'Week $week of $total',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: _indigo,
+                  color: c.accentInk,
                 ),
               ),
               const SizedBox(width: 8),
@@ -621,10 +618,8 @@ class _ProgressBar extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor:
-                        _indigo.withValues(alpha: 0.15),
-                    valueColor:
-                        const AlwaysStoppedAnimation(_indigo),
+                    backgroundColor: c.accentBg,
+                    valueColor: AlwaysStoppedAnimation(c.accent),
                     minHeight: 4,
                   ),
                 ),
@@ -635,7 +630,7 @@ class _ProgressBar extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.38),
+                  color: c.inkSubtle,
                 ),
               ),
             ],

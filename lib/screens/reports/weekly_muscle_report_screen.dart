@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/weekly_muscle_volume.dart';
 import '../../providers/muscle_volume_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/anatomical_body_map.dart';
 import '../../widgets/glass_background.dart';
@@ -70,54 +71,60 @@ class WeeklyMuscleReportScreen extends ConsumerWidget {
   }
 
   void _showInfoSheet(BuildContext context) {
+    final sheetColors = context.colors;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: sheetColors.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final c = ctx.colors;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: c.inkSubtle,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const Text('What does this mean?',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            const Text(
-              'This report estimates useful weekly work for each muscle. '
-              'Primary muscles count as 1 set. Secondary muscles count as '
-              '0.5. Very easy sets count less. Each muscle is then marked '
-              'Undertrained, Optimal, or Overtrained based on the app\'s '
-              'built-in weekly ranges.',
-              style: TextStyle(fontSize: 14, height: 1.45),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'These are coaching signals, not medical diagnoses. If this '
-              'is an intentional deload, seeing more Undertrained muscles '
-              'can be expected.',
-              style: TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: Colors.white.withValues(alpha: 0.6)),
-            ),
-          ],
-        ),
-      ),
+              Text('What does this mean?',
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: c.inkPrimary)),
+              const SizedBox(height: 12),
+              Text(
+                'This report estimates useful weekly work for each muscle. '
+                'Primary muscles count as 1 set. Secondary muscles count as '
+                '0.5. Very easy sets count less. Each muscle is then marked '
+                'Undertrained, Optimal, or Overtrained based on the app\'s '
+                'built-in weekly ranges.',
+                style: TextStyle(
+                    fontSize: 14, height: 1.45, color: c.inkSecondary),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'These are coaching signals, not medical diagnoses. If this '
+                'is an intentional deload, seeing more Undertrained muscles '
+                'can be expected.',
+                style:
+                    TextStyle(fontSize: 13, height: 1.45, color: c.inkMuted),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -127,21 +134,19 @@ class _LoadingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
       children: [
         SizedBox(
           height: 150,
-          child: GlassCard(
-              child: Container(color: Colors.white.withValues(alpha: 0.03))),
+          child: GlassCard(child: Container(color: c.subtleFill)),
         ),
         const SizedBox(height: 16),
         for (var i = 0; i < 3; i++) ...[
           SizedBox(
             height: 90,
-            child: GlassCard(
-                child:
-                    Container(color: Colors.white.withValues(alpha: 0.03))),
+            child: GlassCard(child: Container(color: c.subtleFill)),
           ),
           const SizedBox(height: 12),
         ],
@@ -156,6 +161,7 @@ class _ErrorBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -163,12 +169,15 @@ class _ErrorBody extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Could not load muscle volume',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('Could not load muscle volume',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: c.inkPrimary)),
               const SizedBox(height: 8),
               Text('Try again. Your workout history is unchanged.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6))),
+                  style: TextStyle(color: c.inkMuted)),
               const SizedBox(height: 16),
               FilledButton(onPressed: onRetry, child: const Text('Retry')),
             ],
@@ -253,29 +262,36 @@ class _ReportBody extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: context.colors.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text('What does this mean?',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            SizedBox(height: 12),
-            Text(
-              'This report estimates useful weekly work for each muscle. '
-              'Primary muscles count as 1 set. Secondary muscles count as '
-              '0.5. Very easy sets count less. Circuit rounds count each '
-              'completed exercise inside the circuit.',
-              style: TextStyle(fontSize: 14, height: 1.45),
-            ),
-          ],
-        ),
-      ),
+      builder: (ctx) {
+        final c = ctx.colors;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('What does this mean?',
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: c.inkPrimary)),
+              const SizedBox(height: 12),
+              Text(
+                'This report estimates useful weekly work for each muscle. '
+                'Primary muscles count as 1 set. Secondary muscles count as '
+                '0.5. Very easy sets count less. Circuit rounds count each '
+                'completed exercise inside the circuit.',
+                style: TextStyle(
+                    fontSize: 14, height: 1.45, color: c.inkSecondary),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -294,6 +310,7 @@ class _SummaryHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final String summary;
     final String supporting;
     if (!hasAnyVolume) {
@@ -320,15 +337,17 @@ class _SummaryHero extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
-                  color: Colors.white.withValues(alpha: 0.4))),
+                  color: c.inkMuted)),
           const SizedBox(height: 8),
           Text(summary,
-              style: const TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                  color: c.inkPrimary)),
           const SizedBox(height: 6),
           Text(supporting,
-              style: TextStyle(
-                  fontSize: 13, color: Colors.white.withValues(alpha: 0.55))),
+              style: TextStyle(fontSize: 13, color: c.inkMuted)),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -398,35 +417,37 @@ class _UnmappedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFF59E0B);
+    final c = context.colors;
     final plural = count == 1 ? '' : 's';
     return GestureDetector(
       onTap: () => Navigator.of(context)
           .push(glassRoute(const ExerciseLibraryScreen())),
       child: GlassCard(
         borderRadius: 20,
-        tintColor: amber.withValues(alpha: 0.10),
+        tintColor: c.warningBg,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.assignment_late_rounded, color: amber, size: 22),
+            Icon(Icons.assignment_late_rounded, color: c.warningFg, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('$count exercise$plural need muscle assignment',
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700)),
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: c.inkPrimary)),
                   const SizedBox(height: 4),
                   Text('They are not counted in muscle volume until reviewed.',
+                      style: TextStyle(fontSize: 12, color: c.inkMuted)),
+                  const SizedBox(height: 6),
+                  Text('Review assignments',
                       style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.6))),
-                  const SizedBox(height: 6),
-                  const Text('Review assignments',
-                      style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700, color: amber)),
+                          fontWeight: FontWeight.w700,
+                          color: c.warningFg)),
                 ],
               ),
             ),
@@ -443,6 +464,7 @@ class _NeedsAttentionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GlassCard(
       borderRadius: 20,
       child: Column(
@@ -453,7 +475,7 @@ class _NeedsAttentionCard extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
-                  color: Colors.white.withValues(alpha: 0.4))),
+                  color: c.inkMuted)),
           const SizedBox(height: 10),
           for (final m in items) ...[
             _AttentionRow(volume: m),
@@ -482,6 +504,7 @@ class _AttentionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final count = volume.effectiveSets == volume.effectiveSets.roundToDouble()
         ? volume.effectiveSets.toInt().toString()
         : volume.effectiveSets.toStringAsFixed(1);
@@ -496,16 +519,16 @@ class _AttentionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(volume.muscle,
-                    style:
-                        const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: c.inkPrimary)),
                 const SizedBox(height: 2),
                 Text('$count sets',
-                    style: TextStyle(
-                        fontSize: 12, color: Colors.white.withValues(alpha: 0.55))),
+                    style: TextStyle(fontSize: 12, color: c.inkMuted)),
                 const SizedBox(height: 4),
                 Text(_nextStep,
-                    style: TextStyle(
-                        fontSize: 12, color: Colors.white.withValues(alpha: 0.55))),
+                    style: TextStyle(fontSize: 12, color: c.inkMuted)),
               ],
             ),
           ),
@@ -524,6 +547,7 @@ class _RegionSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final under = muscles
         .where((m) => m.status == MuscleVolumeStatus.undertrained)
         .length;
@@ -544,7 +568,7 @@ class _RegionSectionHeader extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.1,
-          color: Colors.white.withValues(alpha: 0.4),
+          color: c.inkMuted,
         ),
       ),
     );
@@ -557,6 +581,7 @@ class _MuscleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final count = volume.effectiveSets == volume.effectiveSets.roundToDouble()
         ? volume.effectiveSets.toInt().toString()
         : volume.effectiveSets.toStringAsFixed(1);
@@ -572,9 +597,9 @@ class _MuscleRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 64),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: c.cardFill,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+              border: Border.all(color: c.cardBorder),
             ),
             child: Row(
               children: [
@@ -583,13 +608,13 @@ class _MuscleRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(volume.muscle,
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w700)),
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: c.inkPrimary)),
                       const SizedBox(height: 2),
                       Text('This week · $count sets',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.5))),
+                          style: TextStyle(fontSize: 12, color: c.inkMuted)),
                     ],
                   ),
                 ),
@@ -606,7 +631,7 @@ class _MuscleRow extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: context.colors.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -615,6 +640,7 @@ class _MuscleRow extends StatelessWidget {
         maxChildSize: 0.9,
         expand: false,
         builder: (ctx, scrollController) {
+          final c = ctx.colors;
           final style =
               VolumeStatusStyle.of(volume.status, Theme.of(ctx).brightness);
           final count =
@@ -644,14 +670,16 @@ class _MuscleRow extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: c.inkSubtle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               Text(volume.muscle,
-                  style:
-                      const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: c.inkPrimary)),
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -665,33 +693,32 @@ class _MuscleRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(guidance, style: const TextStyle(fontSize: 14, height: 1.4)),
+              Text(guidance,
+                  style: TextStyle(
+                      fontSize: 14, height: 1.4, color: c.inkSecondary)),
               const SizedBox(height: 20),
               Text('YOUR WEEK VS HEALTHY RANGE',
                   style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.1,
-                      color: Colors.white.withValues(alpha: 0.4))),
+                      color: c.inkMuted)),
               const SizedBox(height: 10),
               _RangeBar(volume: volume),
               const SizedBox(height: 20),
               Text(
                 'Primary muscles count more than secondary muscles.',
-                style: TextStyle(
-                    fontSize: 12, color: Colors.white.withValues(alpha: 0.55)),
+                style: TextStyle(fontSize: 12, color: c.inkMuted),
               ),
               const SizedBox(height: 6),
               Text(
                 'Very easy sets count less.',
-                style: TextStyle(
-                    fontSize: 12, color: Colors.white.withValues(alpha: 0.55)),
+                style: TextStyle(fontSize: 12, color: c.inkMuted),
               ),
               const SizedBox(height: 6),
               Text(
                 'Circuit rounds count each completed exercise inside the circuit.',
-                style: TextStyle(
-                    fontSize: 12, color: Colors.white.withValues(alpha: 0.55)),
+                style: TextStyle(fontSize: 12, color: c.inkMuted),
               ),
             ],
           );
@@ -709,6 +736,7 @@ class _RangeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final style = VolumeStatusStyle.of(volume.status, Theme.of(context).brightness);
     final landmark = volume.landmark;
     final maxScale = (landmark.mrv * 1.3).clamp(landmark.mrv + 1, double.infinity);
@@ -735,7 +763,7 @@ class _RangeBar extends StatelessWidget {
                     flex: (goodFraction * 1000).round().clamp(1, 100000),
                     child: Container(
                         height: 14,
-                        color: const Color(0xFF34D399).withValues(alpha: 0.35)),
+                        color: c.successFg.withValues(alpha: 0.35)),
                   ),
                   Expanded(
                     flex: ((1 - lowFraction - goodFraction) * 1000)
@@ -771,15 +799,9 @@ class _RangeBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Low',
-                style: TextStyle(
-                    fontSize: 10, color: Colors.white.withValues(alpha: 0.4))),
-            Text('Good',
-                style: TextStyle(
-                    fontSize: 10, color: Colors.white.withValues(alpha: 0.4))),
-            Text('High',
-                style: TextStyle(
-                    fontSize: 10, color: Colors.white.withValues(alpha: 0.4))),
+            Text('Low', style: TextStyle(fontSize: 10, color: c.inkMuted)),
+            Text('Good', style: TextStyle(fontSize: 10, color: c.inkMuted)),
+            Text('High', style: TextStyle(fontSize: 10, color: c.inkMuted)),
           ],
         ),
         const SizedBox(height: 4),

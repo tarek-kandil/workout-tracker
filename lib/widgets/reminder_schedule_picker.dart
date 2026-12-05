@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'drum_picker.dart';
 
 const _weekdayShort = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -200,7 +201,6 @@ class _DrumTimePickerSheet extends StatefulWidget {
 }
 
 class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
-  static const _bg = Color(0xFF141829);
   late int _hour = widget.initialHour.clamp(0, 23);
   late int _minute = widget.initialMinute.clamp(0, 59);
 
@@ -211,11 +211,13 @@ class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
+    final accent = c.accent;
+    final bg = c.modalBg;
     return Container(
-      decoration: const BoxDecoration(
-        color: _bg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -230,7 +232,7 @@ class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: c.inkSubtle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -241,14 +243,14 @@ class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Cancel'),
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Reminder Time',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: c.inkPrimary,
                   ),
                 ),
               ),
@@ -258,7 +260,7 @@ class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
                   'Done',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: accent,
+                    color: c.accentInk,
                   ),
                 ),
               ),
@@ -273,20 +275,20 @@ class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
                   selectedIndex: _hour,
                   onChanged: (i) => _hour = i,
                   accentColor: accent,
-                  backgroundColor: _bg,
+                  backgroundColor: bg,
                   itemExtent: 40,
                   height: 180,
                   looping: true,
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text(
                   ':',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white70,
+                    color: c.inkSecondary,
                   ),
                 ),
               ),
@@ -296,7 +298,7 @@ class _DrumTimePickerSheetState extends State<_DrumTimePickerSheet> {
                   selectedIndex: _minute,
                   onChanged: (i) => _minute = i,
                   accentColor: accent,
-                  backgroundColor: _bg,
+                  backgroundColor: bg,
                   itemExtent: 40,
                   height: 180,
                   looping: true,

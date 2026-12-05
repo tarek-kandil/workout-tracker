@@ -5,6 +5,7 @@ import '../../database/app_database.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/muscle_volume_provider.dart';
 import '../../providers/next_workout_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_route.dart';
 import '../reports/weekly_muscle_report_screen.dart';
@@ -137,8 +138,8 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
               child: const Text('Cancel')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete',
-                  style: TextStyle(color: Colors.red))),
+              child: Text('Delete',
+                  style: TextStyle(color: Theme.of(ctx).colorScheme.error))),
         ],
       ),
     );
@@ -150,6 +151,7 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Workouts'),
@@ -180,11 +182,11 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.fitness_center,
-                      size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                      size: 48, color: c.inkSubtle),
                   const SizedBox(height: 16),
                   Text('No workouts yet',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: c.inkMuted,
                           )),
                   const SizedBox(height: 16),
                   FilledButton.icon(
@@ -201,7 +203,7 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
               itemCount: _wods.length,
               itemBuilder: (context, i) {
                 final wod = _wods[i];
-                final accent = Theme.of(context).colorScheme.primary;
+                final accent = c.accentInk;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Material(
@@ -215,10 +217,10 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
                       borderRadius: BorderRadius.circular(16),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0x26000000),
+                          color: c.subtleFill,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.09)),
+                              color: c.subtleBorder),
                         ),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
@@ -245,7 +247,7 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
                             IconButton(
                               icon: const Icon(Icons.edit_outlined, size: 18),
                               onPressed: () => _renameWod(wod),
-                              color: Colors.white.withValues(alpha: 0.45),
+                              color: c.inkMuted,
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete_outline, size: 18),
@@ -254,7 +256,7 @@ class _WodSetupScreenState extends ConsumerState<WodSetupScreen> {
                             ),
                             Icon(Icons.chevron_right,
                                 size: 18,
-                                color: Colors.white.withValues(alpha: 0.25)),
+                                color: c.inkSubtle),
                           ],
                         ),
                       ),

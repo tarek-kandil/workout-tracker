@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/exercise_tracking_mode.dart';
@@ -35,6 +36,7 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final activeAsync = ref.watch(activeChallengesProvider);
     final completedAsync = ref.watch(completedChallengesProvider);
 
@@ -51,7 +53,7 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: c.subtleFillStrong,
               ),
             ),
           ),
@@ -79,7 +81,7 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: c.inkMuted,
                       ),
                     ),
                   ),
@@ -90,10 +92,10 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: c.subtleFillStrong,
                     borderRadius: BorderRadius.circular(99),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.30),
+                      color: c.inkSubtle,
                     ),
                   ),
                   child: const Row(
@@ -125,10 +127,10 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: c.subtleFill,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.11),
+                  color: c.subtleFillStrong,
                 ),
               ),
               child: Row(
@@ -150,14 +152,14 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
                           'Track ad-hoc goals like Dead Hang 2:00 or 20 Pull-ups',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withValues(alpha: 0.55),
+                            color: c.inkMuted,
                           ),
                         ),
                       ],
                     ),
                   ),
                   Icon(Icons.chevron_right_rounded,
-                      size: 20, color: Colors.white.withValues(alpha: 0.45)),
+                      size: 20, color: c.inkMuted),
                 ],
               ),
             ),
@@ -232,8 +234,8 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
                           height: 6,
                           decoration: BoxDecoration(
                             color: d == _pageIndex
-                                ? const Color(0xFF38BDF8)
-                                : Colors.white.withValues(alpha: 0.22),
+                                ? c.accentInk
+                                : c.inkSubtle,
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -251,9 +253,10 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
     BuildContext context,
     List<ChallengeViewData> completed,
   ) {
+    final c = context.colors;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF141826),
+      backgroundColor: c.modalBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -268,7 +271,7 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: c.inkSubtle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -279,23 +282,23 @@ class _ChallengesHomeSectionState extends ConsumerState<ChallengesHomeSection> {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 10),
-            for (final c in completed)
+            for (final ch in completed)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                 leading: const Text('🏅', style: TextStyle(fontSize: 22)),
-                title: Text(c.exercise.name,
+                title: Text(ch.exercise.name,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('Goal hit: ${c.targetLabel} · Best: ${c.bestLabel}',
+                subtitle: Text('Goal hit: ${ch.targetLabel} · Best: ${ch.bestLabel}',
                     style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.6))),
+                        color: c.inkMuted)),
                 trailing: const Icon(Icons.chevron_right_rounded, size: 18),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.of(context).push(
                     glassRoute(ChallengeDetailScreen(
-                      challengeId: c.challenge.id,
-                      accentColor: const Color(0xFF34D399),
+                      challengeId: ch.challenge.id,
+                      accentColor: c.successFg,
                     )),
                   );
                 },
@@ -318,6 +321,7 @@ class _NeonRingChallengeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final isTimed = data.mode == ExerciseTrackingMode.timed;
 
     return GestureDetector(
@@ -360,20 +364,20 @@ class _NeonRingChallengeCard extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFBBF24).withValues(alpha: 0.18),
+                    color: c.warningFg.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(99),
                     border: Border.all(
-                      color: const Color(0xFFFBBF24).withValues(alpha: 0.45),
+                      color: c.warningFg.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Text(
                     data.conqueredCount == 1
                         ? '🏅'
                         : '🏅×${data.conqueredCount}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFFFBBF24),
+                      color: c.warningFg,
                     ),
                   ),
                 ),
@@ -394,7 +398,7 @@ class _NeonRingChallengeCard extends ConsumerWidget {
                         child: CircularProgressIndicator(
                           value: data.progressFraction,
                           strokeWidth: 4.5,
-                          backgroundColor: Colors.white.withValues(alpha: 0.10),
+                          backgroundColor: c.subtleFillStrong,
                           valueColor:
                               AlwaysStoppedAnimation<Color>(accentColor),
                           strokeCap: StrokeCap.round,
@@ -432,7 +436,7 @@ class _NeonRingChallengeCard extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: c.inkSecondary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -451,7 +455,7 @@ class _NeonRingChallengeCard extends ConsumerWidget {
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF082F49),
+                        color: Colors.white,
                       ),
                     ),
                   ),

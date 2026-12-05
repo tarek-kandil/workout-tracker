@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../theme/app_theme.dart';
 
 class CheckCircleButton extends StatefulWidget {
   final VoidCallback onDone;
@@ -36,6 +37,7 @@ class _CheckCircleButtonState extends State<CheckCircleButton> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       GestureDetector(
         onTap: _tap,
@@ -52,10 +54,10 @@ class _CheckCircleButtonState extends State<CheckCircleButton> with SingleTicker
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Color.lerp(Colors.transparent, Colors.green, fill),
-                  border: Border.all(color: Color.lerp(Colors.white30, Colors.green, fill)!, width: 2.5),
+                  border: Border.all(color: Color.lerp(c.inkSubtle, Colors.green, fill)!, width: 2.5),
                   boxShadow: v > 0.05 ? [BoxShadow(color: Colors.green.withValues(alpha: fill * 0.4), blurRadius: 14, spreadRadius: 2)] : null,
                 ),
-                child: Icon(Icons.check, color: Color.lerp(Colors.white30, Colors.white, fill), size: 28),
+                child: Icon(Icons.check, color: Color.lerp(c.inkSubtle, Colors.white, fill), size: 28),
               ),
             );
           },
@@ -66,7 +68,7 @@ class _CheckCircleButtonState extends State<CheckCircleButton> with SingleTicker
         animation: _ctrl,
         builder: (context, _) => Opacity(
           opacity: (1.0 - _ctrl.value).clamp(0.0, 1.0),
-          child: Text('Done Set', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white38)),
+          child: Text('Done Set', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.inkSubtle)),
         ),
       ),
     ]);

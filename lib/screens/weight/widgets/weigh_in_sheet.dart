@@ -6,6 +6,7 @@ import '../../../providers/home_providers.dart';
 import '../../../providers/weight_goal_providers.dart';
 import '../../../utils/weight_goal_calculations.dart';
 import '../../../utils/weight_goal_ui.dart';
+import '../../../theme/app_theme.dart';
 
 /// Opens the "Log weigh-in" glass bottom sheet. After saving, the same
 /// sheet switches to a coaching STATUS card (icon + color + plain sentence
@@ -43,10 +44,11 @@ class _WeighInSheetState extends ConsumerState<_WeighInSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1e2030),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: c.modalBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -65,7 +67,7 @@ class _WeighInSheetState extends ConsumerState<_WeighInSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: c.inkSubtle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -78,6 +80,7 @@ class _WeighInSheetState extends ConsumerState<_WeighInSheet> {
   }
 
   Widget _buildForm(BuildContext context) {
+    final c = context.colors;
     final plan = ref.watch(weightGoalPlanProvider);
     final progress = ref.watch(weightGoalProgressProvider);
     final expected = progress.expectedWeightTodayKg;
@@ -126,13 +129,13 @@ class _WeighInSheetState extends ConsumerState<_WeighInSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: c.subtleFill,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
                 Icon(Icons.info_outline_rounded,
-                    size: 16, color: Colors.white.withValues(alpha: 0.4)),
+                    size: 16, color: c.inkMuted),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -143,7 +146,7 @@ class _WeighInSheetState extends ConsumerState<_WeighInSheet> {
                             ? 'Last: ${latest.weightKg.toStringAsFixed(1)} kg'
                             : 'No previous readings yet',
                     style: TextStyle(
-                        fontSize: 12, color: Colors.white.withValues(alpha: 0.6)),
+                        fontSize: 12, color: c.inkMuted),
                   ),
                 ),
               ],
@@ -279,10 +282,11 @@ class _MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: c.subtleFill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -292,7 +296,7 @@ class _MiniStat extends StatelessWidget {
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(label,
-              style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.4))),
+              style: TextStyle(fontSize: 10, color: c.inkMuted)),
         ],
       ),
     );

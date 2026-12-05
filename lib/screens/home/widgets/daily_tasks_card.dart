@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/daily_tasks_providers.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/glass_route.dart';
 import '../../../widgets/liquid_glass_container.dart';
 import '../../../widgets/vibrant_text.dart';
@@ -24,8 +25,8 @@ class DailyTasksCard extends ConsumerWidget {
     final done = enabledTasks.where((t) => completions.contains(t.id)).length;
     final allDone = total > 0 && done == total;
 
-    final scheme = Theme.of(context).colorScheme;
-    final accentColor = allDone ? Colors.green : scheme.primary;
+    final c = context.colors;
+    final accentColor = allDone ? c.successFg : c.accentInk;
 
     return GestureDetector(
       onTap: () => Navigator.of(context).push(glassRoute(const DailyTasksScreen())),
@@ -53,7 +54,7 @@ class DailyTasksCard extends ConsumerWidget {
                     'Supplements',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: c.inkMuted,
                           letterSpacing: 1.2,
                         ),
                   ),
@@ -66,7 +67,7 @@ class DailyTasksCard extends ConsumerWidget {
                 Text(
                   'No active supplements',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: c.inkMuted,
                       ),
                 )
               else ...[
@@ -79,9 +80,11 @@ class DailyTasksCard extends ConsumerWidget {
                                 .textTheme
                                 .titleMedium!
                                 .copyWith(fontWeight: FontWeight.w600),
-                            gradientColors: const [
-                              Colors.green,
-                              Color(0xFF80FF80),
+                            gradientColors: [
+                              c.successFg,
+                              c.isDark
+                                  ? c.successFg
+                                  : c.successFg,
                             ],
                           )
                         : Text(
@@ -91,7 +94,7 @@ class DailyTasksCard extends ConsumerWidget {
                                 .titleMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white.withValues(alpha: 0.9),
+                                  color: c.inkPrimary,
                                 ),
                           ),
                     const Spacer(),
@@ -110,8 +113,9 @@ class DailyTasksCard extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: total > 0 ? done / total : 0,
                     minHeight: 6,
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
-                    valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                    backgroundColor: c.subtleFillStrong,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                        allDone ? c.successFg : c.accent),
                   ),
                 ),
               ],
@@ -129,13 +133,14 @@ class _StreakBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.deepOrange.withValues(alpha: 0.15),
+        color: c.warningBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.deepOrange.withValues(alpha: 0.4),
+          color: c.warningBorder,
           width: 1,
         ),
       ),
@@ -147,7 +152,7 @@ class _StreakBadge extends StatelessWidget {
           Text(
             '$streak day${streak == 1 ? '' : 's'}',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Colors.deepOrange,
+                  color: c.warningFg,
                   fontWeight: FontWeight.w700,
                 ),
           ),

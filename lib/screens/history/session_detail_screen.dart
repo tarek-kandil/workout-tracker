@@ -11,6 +11,7 @@ import '../../widgets/celebration_overlay.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/liquid_glass_container.dart';
 import '../../widgets/vibrant_text.dart';
+import '../../theme/app_theme.dart';
 
 class SessionDetailScreen extends ConsumerStatefulWidget {
   final WorkoutSession session;
@@ -66,8 +67,8 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
               child: const Text('Cancel')),
           TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Delete',
-                  style: TextStyle(color: Color(0xFFFF453A)))),
+              child: Text('Delete',
+                  style: TextStyle(color: ctx.colors.dangerFg))),
         ],
       ),
     );
@@ -118,6 +119,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final session = widget.session;
     final setsAsync = ref.watch(setsForSessionProvider(session.id));
     final dateStr = _formatDate(session.date);
@@ -149,7 +151,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                     child: Text(
                       'No sets recorded for this session.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.4),
+                            color: c.inkMuted,
                           ),
                     ),
                   );
@@ -181,7 +183,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                           'Long-press any set to edit or delete',
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.35),
+                                    color: c.inkSubtle,
                                     fontSize: 11,
                                   ),
                         ),
@@ -246,6 +248,7 @@ class _StatsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     double totalVolume = 0;
     double rirSum = 0;
     int rirCount = 0;
@@ -268,11 +271,11 @@ class _StatsHeader extends StatelessWidget {
       if (pct >= 0) {
         deltaStr =
             '↑ +${pct.toStringAsFixed(0)}% vs last ${session.workoutName}';
-        deltaColor = const Color(0xFF34C759);
+        deltaColor = context.colors.successFg;
       } else {
         deltaStr =
             '↓ ${pct.toStringAsFixed(0)}% vs last ${session.workoutName}';
-        deltaColor = const Color(0xFFFF453A);
+        deltaColor = c.dangerFg;
       }
     }
 
@@ -299,7 +302,7 @@ class _StatsHeader extends StatelessWidget {
                         'total volume · kg',
                         style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withValues(alpha: 0.45)),
+                            color: c.inkMuted),
                       ),
                       if (deltaStr != null) ...[
                         const SizedBox(height: 4),
@@ -360,11 +363,12 @@ class _SmallStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: c.subtleFillStrong,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        border: Border.all(color: c.subtleFillStrong),
       ),
       child: Center(
         child: Column(
@@ -375,7 +379,7 @@ class _SmallStat extends StatelessWidget {
               style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: c.inkMuted,
                   letterSpacing: 0.5),
             ),
             const SizedBox(height: 2),
@@ -478,8 +482,9 @@ class _SetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const indigo = Color(0xFF6366F1);
-    const red = Color(0xFFFF453A);
+    final c = context.colors;
+    final indigo = c.accentInk;
+    final red = c.dangerFg;
 
     return GestureDetector(
       onLongPress: onLongPress,
@@ -498,7 +503,7 @@ class _SetRow extends StatelessWidget {
               child: Text(
                 'Set ${set.setNumber}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: c.inkMuted,
                     ),
               ),
             ),
@@ -656,6 +661,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
     required VoidCallback onInc,
     String? unit,
   }) {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -667,7 +673,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: c.inkMuted,
                   letterSpacing: 0.5),
             ),
           ),
@@ -684,7 +690,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
             const SizedBox(width: 4),
             Text(unit,
                 style: TextStyle(
-                    fontSize: 12, color: Colors.white.withValues(alpha: 0.45))),
+                    fontSize: 12, color: c.inkMuted)),
           ],
           const SizedBox(width: 12),
           IconButton(
@@ -700,15 +706,16 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     final subtitle = 'Set ${widget.set.setNumber}';
     final bool saveEnabled =
         widget.isTimed ? _durationSeconds > 0 : (_weight > 0 && _reps > 0);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1C1C1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: c.modalBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 12, 20, bottom + 20),
       child: Column(
@@ -721,7 +728,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
               height: 4,
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: c.inkSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -733,7 +740,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
           Text(
             subtitle,
             style: TextStyle(
-                fontSize: 13, color: Colors.white.withValues(alpha: 0.45)),
+                fontSize: 13, color: c.inkMuted),
           ),
           const Divider(height: 24),
           if (!widget.isTimed)
@@ -775,7 +782,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: c.inkMuted,
                         letterSpacing: 0.5),
                   ),
                 ),
@@ -812,7 +819,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
               child: Text(
                 'Clear RIR',
                 style: TextStyle(
-                    fontSize: 12, color: Colors.white.withValues(alpha: 0.4)),
+                    fontSize: 12, color: c.inkMuted),
               ),
             ),
           const SizedBox(height: 8),
@@ -823,15 +830,15 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
             decoration: InputDecoration(
               labelText: 'Notes',
               labelStyle:
-                  TextStyle(color: Colors.white.withValues(alpha: 0.45)),
+                  TextStyle(color: c.inkMuted),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide:
-                    BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                    BorderSide(color: c.subtleFillStrong),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                borderSide: BorderSide(color: c.accent),
               ),
             ),
           ),
@@ -841,7 +848,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
             child: FilledButton(
               onPressed: (saveEnabled && !_saving) ? _save : null,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: c.accent,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),

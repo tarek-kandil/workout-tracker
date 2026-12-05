@@ -10,6 +10,7 @@ import 'session_common.dart';
 import 'history_chip_row.dart';
 import 'set_row.dart';
 import 'check_circle_button.dart';
+import '../../../theme/app_theme.dart';
 
 class RoundRowItem extends StatelessWidget {
   final int roundIndex;
@@ -37,8 +38,9 @@ class RoundRowItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teal = Theme.of(context).colorScheme.secondary;
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
+    final teal = c.accentSecondary;
+    final accent = c.accent;
     return GestureDetector(
       onTap: onEdit,
       child: Padding(
@@ -47,10 +49,10 @@ class RoundRowItem extends StatelessWidget {
           SizedBox(width: 54, child: Text('Round ${roundIndex + 1}', style: TextStyle(
             fontSize: 10,
             fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
-            color: isActive ? teal : Colors.white.withValues(alpha: isDone ? 0.4 : 0.2),
+            color: isActive ? teal : (isDone ? c.inkMuted : c.inkSubtle),
           ))),
           Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-              size: 13, color: isDone ? teal : isActive ? accent : Colors.white24),
+              size: 13, color: isDone ? c.successFg : isActive ? accent : c.inkSubtle),
           const SizedBox(width: 8),
           if (isActive && onChanged != null)
             Expanded(child: SetRow(
@@ -76,9 +78,9 @@ class RoundRowItem extends StatelessWidget {
               dim: !isDone,
             )),
             if (onEdit != null)
-              const Padding(
-                padding: EdgeInsets.only(left: 6),
-                child: Icon(Icons.edit, size: 12, color: Colors.white24),
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Icon(Icons.edit, size: 12, color: c.inkSubtle),
               ),
           ],
         ]),
@@ -126,7 +128,8 @@ class CircuitExerciseSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final te = exercise.templateExercise;
     final isTimed = exercise.exercise.isTimed;
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
+    final accent = c.accent;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
@@ -138,7 +141,7 @@ class CircuitExerciseSection extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w700)),
             Text(
               isTimed ? fmtSec(te.repRangeMin) : '${te.repRangeMax} reps',
-              style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.45)),
+              style: TextStyle(fontSize: 10, color: c.inkMuted),
             ),
           ])),
           Column(
@@ -148,7 +151,7 @@ class CircuitExerciseSection extends StatelessWidget {
                 icon: const Icon(Icons.more_horiz, size: 18),
                 onPressed: onShowActions,
                 padding: EdgeInsets.zero,
-                style: IconButton.styleFrom(minimumSize: const Size(28, 28), tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: Colors.white38),
+                style: IconButton.styleFrom(minimumSize: const Size(28, 28), tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: c.inkSubtle),
               ),
               SuggestionBadge(suggestion: exercise.suggestion),
             ],
@@ -245,7 +248,8 @@ class CircuitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teal = Theme.of(context).colorScheme.secondary;
+    final c = context.colors;
+    final teal = c.accentSecondary;
     final isActive = cardState == CardState.active && itemIndex == currentItemIdx;
     final isDone = cardState == CardState.completed;
 
@@ -255,7 +259,7 @@ class CircuitCard extends StatelessWidget {
         color: teal.withValues(alpha: isDone ? 0.04 : 0.07),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isActive ? teal.withValues(alpha: 0.55) : isDone ? Colors.green.withValues(alpha: 0.25) : teal.withValues(alpha: 0.18),
+          color: isActive ? teal.withValues(alpha: 0.55) : isDone ? c.successBorder : teal.withValues(alpha: 0.18),
           width: isActive ? 1.5 : 1.0,
         ),
         boxShadow: isActive ? [BoxShadow(color: teal.withValues(alpha: 0.12), blurRadius: 12)] : null,
@@ -281,16 +285,16 @@ class CircuitCard extends StatelessWidget {
             if (dragIndex != null)
               ReorderableDragStartListener(
                 index: dragIndex!,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                  child: Icon(Icons.drag_handle, size: 20, color: Colors.white24),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  child: Icon(Icons.drag_handle, size: 20, color: c.inkSubtle),
                 ),
               ),
             IconButton(
               icon: const Icon(Icons.more_horiz, size: 18),
               onPressed: onShowCircuitActions,
               padding: EdgeInsets.zero,
-              style: IconButton.styleFrom(minimumSize: const Size(28, 28), tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: Colors.white38),
+              style: IconButton.styleFrom(minimumSize: const Size(28, 28), tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: c.inkSubtle),
             ),
           ]),
         ),
@@ -321,7 +325,7 @@ class CircuitCard extends StatelessWidget {
             timedStopped: isActive && exIdx == currentCircuitExIdx ? timedStopped : false,
           ),
           if (exIdx < circuit.exercises.length - 1)
-            const Divider(height: 1, color: Color(0x08FFFFFF)),
+            Divider(height: 1, color: c.divider),
         ],
         const SizedBox(height: 6),
       ]),

@@ -4,6 +4,7 @@ import '../../database/app_database.dart';
 import '../../providers/program_providers.dart';
 import '../../providers/daily_tasks_providers.dart';
 import '../../providers/flash_workouts_providers.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/glass_route.dart';
@@ -123,7 +124,7 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const ChallengesHomeSection(),
+        ChallengesHomeSection(),
         if (flashWorkouts.isNotEmpty) ...[
           const SizedBox(height: 26),
           ..._buildFlashWorkoutsSection(flashWorkouts),
@@ -154,7 +155,7 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 28),
 
         // ── Challenges ───────────────────────────────────────────────────
-        const ChallengesHomeSection(),
+        ChallengesHomeSection(),
 
         // ── Flash workouts ───────────────────────────────────────────────
         if (flashWorkouts.isNotEmpty) ...[
@@ -182,12 +183,13 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: c.divider,
           ),
         ),
       ),
@@ -199,11 +201,11 @@ class _SectionLabel extends StatelessWidget {
           ],
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.9,
-              color: Colors.white,
+              color: c.inkPrimary,
             ),
           ),
         ],

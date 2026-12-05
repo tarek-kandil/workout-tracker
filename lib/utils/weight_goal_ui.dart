@@ -10,75 +10,81 @@ class WeightGoalStatusStyle {
   final IconData icon;
   final String label;
 
-  const WeightGoalStatusStyle(
-      {required this.color, required this.icon, required this.label});
+  const WeightGoalStatusStyle({
+    required this.color,
+    required this.icon,
+    required this.label,
+  });
 
-  static const _cyan = Color(0xFF38BDF8);
-  static const _indigo = Color(0xFF818CF8);
-  static const _amber = Color(0xFFFF9F0A);
-  static const _orange = Color(0xFFFF7A00);
-  static const _red = Color(0xFFFF453A);
-  static const _neutral = Color(0x73FFFFFF); // white45
+  static WeightGoalStatusStyle of(
+    WeightGoalVerdict verdict, {
+    bool isDark = true,
+  }) {
+    final good = isDark ? const Color(0xFF34D399) : const Color(0xFF047857);
+    final ahead = isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5);
+    final amber = isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
+    final orange = isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+    final red = isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+    final neutral = isDark ? const Color(0xFF94A3B8) : const Color(0xFF71717A);
 
-  static WeightGoalStatusStyle of(WeightGoalVerdict verdict) {
     switch (verdict) {
       case WeightGoalVerdict.noPlan:
-        return const WeightGoalStatusStyle(
-          color: _neutral,
+        return WeightGoalStatusStyle(
+          color: neutral,
           icon: Icons.flag_outlined,
           label: 'No goal set',
         );
       case WeightGoalVerdict.buildingTrend:
-        return const WeightGoalStatusStyle(
-          color: _neutral,
+        return WeightGoalStatusStyle(
+          color: neutral,
           icon: Icons.hourglass_top_rounded,
           label: 'Building trend',
         );
       case WeightGoalVerdict.onTrack:
-        return const WeightGoalStatusStyle(
-          color: _cyan,
+        return WeightGoalStatusStyle(
+          color: good,
           icon: Icons.check_circle_rounded,
           label: 'On track',
         );
       case WeightGoalVerdict.ahead:
-        return const WeightGoalStatusStyle(
-          color: _indigo,
+        return WeightGoalStatusStyle(
+          color: ahead,
           icon: Icons.trending_up_rounded,
           label: 'Ahead of pace',
         );
       case WeightGoalVerdict.behind:
-        return const WeightGoalStatusStyle(
-          color: _amber,
+        return WeightGoalStatusStyle(
+          color: amber,
           icon: Icons.trending_down_rounded,
           label: 'Behind pace',
         );
       case WeightGoalVerdict.tooFast:
-        return const WeightGoalStatusStyle(
-          color: _orange,
+        return WeightGoalStatusStyle(
+          color: orange,
           icon: Icons.speed_rounded,
           label: 'Too fast',
         );
       case WeightGoalVerdict.unsafe:
-        return const WeightGoalStatusStyle(
-          color: _red,
+        return WeightGoalStatusStyle(
+          color: red,
           icon: Icons.error_rounded,
           label: 'Unsafe pace',
         );
       case WeightGoalVerdict.plateau:
-        return const WeightGoalStatusStyle(
-          color: _amber,
+        return WeightGoalStatusStyle(
+          color: amber,
           icon: Icons.trending_flat_rounded,
           label: 'Plateau',
         );
       case WeightGoalVerdict.maintenanceOnTrack:
-        return const WeightGoalStatusStyle(
-          color: _cyan,
+        return WeightGoalStatusStyle(
+          color: good,
           icon: Icons.check_circle_rounded,
           label: 'Stable',
         );
       case WeightGoalVerdict.goalReached:
-        return const WeightGoalStatusStyle(
-          color: _indigo,
+        return WeightGoalStatusStyle(
+          color: ahead,
           icon: Icons.emoji_events_rounded,
           label: 'Goal reached',
         );

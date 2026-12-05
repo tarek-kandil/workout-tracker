@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/shell_providers.dart';
+import '../theme/app_theme.dart';
 import 'home/home_screen.dart';
 import 'records/personal_records_screen.dart';
 import 'settings/settings_screen.dart';
@@ -121,8 +122,8 @@ class _FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final bottomPad = MediaQuery.of(context).padding.bottom;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, max(bottomPad, 12) + 8),
@@ -132,19 +133,14 @@ class _FloatingNavBar extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: Container(
             decoration: BoxDecoration(
-              color: isDark
-                  ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.78)
-                  : Colors.white.withValues(alpha: 0.90),
+              color: c.isDark
+                  ? c.elevatedBg.withValues(alpha: 0.80)
+                  : c.elevatedBg.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(36),
-              border: Border.all(
-                color: Theme.of(context)
-                    .colorScheme
-                    .outline
-                    .withValues(alpha: 0.16),
-              ),
+              border: Border.all(color: c.cardBorder),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22),
+                  color: c.cardShadow,
                   blurRadius: 20,
                   offset: const Offset(0, 6),
                 ),
@@ -155,11 +151,7 @@ class _FloatingNavBar extends StatelessWidget {
               height: 48,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final accent = Theme.of(context).colorScheme.primary;
-                  final dimColor = Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.50);
+                  final dimColor = c.inkMuted;
                   final itemWidth = constraints.maxWidth / navItems.length;
 
                   return Stack(
@@ -174,11 +166,9 @@ class _FloatingNavBar extends StatelessWidget {
                         bottom: 0,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.20),
+                            color: c.accentBg,
                             borderRadius: BorderRadius.circular(28),
-                            border: Border.all(
-                              color: accent.withValues(alpha: 0.45),
-                            ),
+                            border: Border.all(color: c.accentBorder),
                           ),
                         ),
                       ),
@@ -199,7 +189,7 @@ class _FloatingNavBar extends StatelessWidget {
                                           : navItems[i].$1,
                                       size: 20,
                                       color: selectedIndex == i
-                                          ? accent
+                                          ? c.accentInk
                                           : dimColor,
                                     ),
                                     const SizedBox(height: 2),
@@ -213,7 +203,7 @@ class _FloatingNavBar extends StatelessWidget {
                                             ? FontWeight.w800
                                             : FontWeight.w600,
                                         color: selectedIndex == i
-                                            ? Colors.white
+                                            ? c.inkPrimary
                                             : dimColor,
                                       ),
                                     ),

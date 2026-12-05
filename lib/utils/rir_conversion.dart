@@ -85,12 +85,19 @@ String rirSemanticsLabel(double rir) {
 /// Color mapping (inverted vs the old RPE scale — lower RIR is harder and
 /// therefore "hotter"): 0–0.5 red, 1–1.5 orange, 2–2.5 yellow, 3 indigo,
 /// 3.5+ blue.
-Color rirColor(double rir) {
-  if (rir <= 0.5) return const Color(0xFFF87171);
-  if (rir <= 1.5) return const Color(0xFFFB923C);
-  if (rir <= 2.5) return const Color(0xFFFBBF24);
-  if (rir <= 3.0) return const Color(0xFF818CF8);
-  return const Color(0xFF38BDF8);
+Color rirColor(double rir, {bool isDark = true}) {
+  if (isDark) {
+    if (rir <= 0.5) return const Color(0xFFF87171);
+    if (rir <= 1.5) return const Color(0xFFFB923C);
+    if (rir <= 2.5) return const Color(0xFFFBBF24);
+    if (rir <= 3.0) return const Color(0xFF818CF8);
+    return const Color(0xFF38BDF8);
+  }
+  if (rir <= 0.5) return const Color(0xFFDC2626);
+  if (rir <= 1.5) return const Color(0xFFEA580C);
+  if (rir <= 2.5) return const Color(0xFFB45309);
+  if (rir <= 3.0) return const Color(0xFF4F46E5);
+  return const Color(0xFF0284C7);
 }
 
 /// Compact read-only pill for a recorded or target RIR value, e.g. "1.5 RIR"
@@ -104,7 +111,8 @@ class RirPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = rirColor(rir);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = rirColor(rir, isDark: isDark);
     final label =
         isTarget ? 'Target ${fmtRir(rir)} RIR' : '${fmtRir(rir)} RIR';
     final micro = rirMicrocopy[rir];

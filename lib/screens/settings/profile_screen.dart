@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../database/app_database.dart';
 import '../../providers/database_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/profile_calculations.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_card.dart';
@@ -112,37 +113,54 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       enableDrag: false,
-      builder: (ctx) => _drumSheet(
-        ctx: ctx,
-        title: 'Age',
-        onDone: () => Navigator.pop(ctx, selected),
-        picker: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          SizedBox(
-            width: 100, height: 220,
-            child: ListWheelScrollView.useDelegate(
-              controller: ctrl,
-              itemExtent: 44,
-              perspective: 0.004,
-              diameterRatio: 1.5,
-              physics: const FixedExtentScrollPhysics(),
-              onSelectedItemChanged: (i) => selected = i + 10,
-              childDelegate: ListWheelChildBuilderDelegate(
-                childCount: 91,
-                builder: (_, i) => Center(child: Text('${i + 10}',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
+      builder: (ctx) {
+        final c = ctx.colors;
+        return _drumSheet(
+          ctx: ctx,
+          title: 'Age',
+          onDone: () => Navigator.pop(ctx, selected),
+          picker: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(
+              width: 100,
+              height: 220,
+              child: ListWheelScrollView.useDelegate(
+                controller: ctrl,
+                itemExtent: 44,
+                perspective: 0.004,
+                diameterRatio: 1.5,
+                physics: const FixedExtentScrollPhysics(),
+                onSelectedItemChanged: (i) => selected = i + 10,
+                childDelegate: ListWheelChildBuilderDelegate(
+                  childCount: 91,
+                  builder: (_, i) => Center(
+                    child: Text(
+                      '${i + 10}',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: c.inkPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          const Text(' yrs', style: TextStyle(fontSize: 16, color: Colors.white38, fontWeight: FontWeight.w600)),
-        ]),
-      ),
+            Text(
+              ' yrs',
+              style: TextStyle(
+                fontSize: 16,
+                color: c.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ]),
+        );
+      },
     );
     if (result != null && mounted) setState(() => _age = result);
   }
 
   // ── Drum pickers ─────────────────────────────────────────────────────────────
-
-  static const _sheetBg = Color(0xFF1C1C20);
 
   Future<void> _showHeightPicker() async {
     final initVal = (_heightCm ?? 170).clamp(100.0, 250.0);
@@ -154,30 +172,49 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       enableDrag: false,
-      builder: (ctx) => _drumSheet(
-        ctx: ctx,
-        title: 'Height',
-        onDone: () => Navigator.pop(ctx, selected.toDouble()),
-        picker: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          SizedBox(
-            width: 100, height: 220,
-            child: ListWheelScrollView.useDelegate(
-              controller: ctrl,
-              itemExtent: 44,
-              perspective: 0.004,
-              diameterRatio: 1.5,
-              physics: const FixedExtentScrollPhysics(),
-              onSelectedItemChanged: (i) => selected = i + 100,
-              childDelegate: ListWheelChildBuilderDelegate(
-                childCount: 151,
-                builder: (_, i) => Center(child: Text('${i + 100}',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
+      builder: (ctx) {
+        final c = ctx.colors;
+        return _drumSheet(
+          ctx: ctx,
+          title: 'Height',
+          onDone: () => Navigator.pop(ctx, selected.toDouble()),
+          picker: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(
+              width: 100,
+              height: 220,
+              child: ListWheelScrollView.useDelegate(
+                controller: ctrl,
+                itemExtent: 44,
+                perspective: 0.004,
+                diameterRatio: 1.5,
+                physics: const FixedExtentScrollPhysics(),
+                onSelectedItemChanged: (i) => selected = i + 100,
+                childDelegate: ListWheelChildBuilderDelegate(
+                  childCount: 151,
+                  builder: (_, i) => Center(
+                    child: Text(
+                      '${i + 100}',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: c.inkPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          const Text(' cm', style: TextStyle(fontSize: 16, color: Colors.white38, fontWeight: FontWeight.w600)),
-        ]),
-      ),
+            Text(
+              ' cm',
+              style: TextStyle(
+                fontSize: 16,
+                color: c.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ]),
+        );
+      },
     );
     if (result != null && mounted) setState(() => _heightCm = result);
   }
@@ -197,46 +234,92 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       enableDrag: false,
-      builder: (ctx) => _drumSheet(
-        ctx: ctx,
-        title: title,
-        onDone: () => Navigator.pop(ctx, selInt + (selDecIdx == 1 ? 0.5 : 0.0)),
-        picker: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          SizedBox(
-            width: 110, height: 220,
-            child: ListWheelScrollView.useDelegate(
-              controller: intCtrl,
-              itemExtent: 44,
-              perspective: 0.004,
-              diameterRatio: 1.5,
-              physics: const FixedExtentScrollPhysics(),
-              onSelectedItemChanged: (i) => selInt = i + 30,
-              childDelegate: ListWheelChildBuilderDelegate(
-                childCount: 271,
-                builder: (_, i) => Center(child: Text('${i + 30}',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
+      builder: (ctx) {
+        final c = ctx.colors;
+        return _drumSheet(
+          ctx: ctx,
+          title: title,
+          onDone: () =>
+              Navigator.pop(ctx, selInt + (selDecIdx == 1 ? 0.5 : 0.0)),
+          picker: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(
+              width: 110,
+              height: 220,
+              child: ListWheelScrollView.useDelegate(
+                controller: intCtrl,
+                itemExtent: 44,
+                perspective: 0.004,
+                diameterRatio: 1.5,
+                physics: const FixedExtentScrollPhysics(),
+                onSelectedItemChanged: (i) => selInt = i + 30,
+                childDelegate: ListWheelChildBuilderDelegate(
+                  childCount: 271,
+                  builder: (_, i) => Center(
+                    child: Text(
+                      '${i + 30}',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: c.inkPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          const Text('.', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
-          SizedBox(
-            width: 70, height: 220,
-            child: ListWheelScrollView(
-              controller: decCtrl,
-              itemExtent: 44,
-              perspective: 0.004,
-              diameterRatio: 1.5,
-              physics: const FixedExtentScrollPhysics(),
-              onSelectedItemChanged: (i) => selDecIdx = i,
-              children: const [
-                Center(child: Text('0', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
-                Center(child: Text('5', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
-              ],
+            Text(
+              '.',
+              style: TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: c.inkPrimary,
+              ),
             ),
-          ),
-          const Text(' kg', style: TextStyle(fontSize: 16, color: Colors.white38, fontWeight: FontWeight.w600)),
-        ]),
-      ),
+            SizedBox(
+              width: 70,
+              height: 220,
+              child: ListWheelScrollView(
+                controller: decCtrl,
+                itemExtent: 44,
+                perspective: 0.004,
+                diameterRatio: 1.5,
+                physics: const FixedExtentScrollPhysics(),
+                onSelectedItemChanged: (i) => selDecIdx = i,
+                children: [
+                  Center(
+                    child: Text(
+                      '0',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: c.inkPrimary,
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Text(
+                      '5',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: c.inkPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              ' kg',
+              style: TextStyle(
+                fontSize: 16,
+                color: c.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ]),
+        );
+      },
     );
     if (result != null && mounted) onSave(result);
   }
@@ -247,30 +330,54 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     required Widget picker,
     required VoidCallback onDone,
   }) {
-    final primary = Theme.of(ctx).colorScheme.primary;
+    final c = ctx.colors;
     return Container(
-      decoration: const BoxDecoration(
-        color: _sheetBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: c.modalBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border.all(color: c.cardBorder),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const SizedBox(height: 10),
-        Container(width: 36, height: 4,
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+        Container(
+          width: 36,
+          height: 4,
+          decoration: BoxDecoration(
+            color: c.inkSubtle,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Row(children: [
             GestureDetector(
               onTap: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(fontSize: 16, color: Colors.white38)),
+              child: Text(
+                'Cancel',
+                style: TextStyle(fontSize: 16, color: c.inkMuted),
+              ),
             ),
-            Expanded(child: Text(title,
+            Expanded(
+              child: Text(
+                title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: c.inkPrimary,
+                ),
+              ),
+            ),
             GestureDetector(
               onTap: onDone,
-              child: Text('Done',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: primary)),
+              child: Text(
+                'Done',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: c.accentInk,
+                ),
+              ),
             ),
           ]),
         ),
@@ -283,8 +390,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 height: 44,
                 margin: const EdgeInsets.symmetric(horizontal: 32),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: c.accentBg,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: c.accentBorder),
                 ),
               ),
             ),
@@ -292,25 +400,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Center(child: picker),
             // Top fade
             Positioned(
-              top: 0, left: 0, right: 0, height: 88,
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 88,
               child: IgnorePointer(
                 child: Container(
-                  decoration: const BoxDecoration(gradient: LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                    colors: [_sheetBg, Color(0x001C1C20)],
-                  )),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [c.modalBg, c.modalBg.withValues(alpha: 0)],
+                    ),
+                  ),
                 ),
               ),
             ),
             // Bottom fade
             Positioned(
-              bottom: 0, left: 0, right: 0, height: 88,
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 88,
               child: IgnorePointer(
                 child: Container(
-                  decoration: const BoxDecoration(gradient: LinearGradient(
-                    begin: Alignment.bottomCenter, end: Alignment.topCenter,
-                    colors: [_sheetBg, Color(0x001C1C20)],
-                  )),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [c.modalBg, c.modalBg.withValues(alpha: 0)],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -325,7 +445,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     final calc = _calc;
 
     return Scaffold(
@@ -338,7 +458,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onPressed: _save,
             child: Text('Save',
                 style: TextStyle(
-                    color: cs.primary, fontWeight: FontWeight.w700)),
+                    color: c.accentInk, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -519,8 +639,12 @@ class _HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    const nameStyle = TextStyle(fontSize: 28, fontWeight: FontWeight.w800);
+    final c = context.colors;
+    final nameStyle = TextStyle(
+      fontSize: 28,
+      fontWeight: FontWeight.w800,
+      color: c.inkPrimary,
+    );
 
     return Column(children: [
       GestureDetector(
@@ -530,10 +654,10 @@ class _HeroHeader extends StatelessWidget {
           height: 72,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: cs.primary.withValues(alpha: 0.15),
-            border: Border.all(color: cs.primary.withValues(alpha: 0.4), width: 2),
+            color: c.accentBg,
+            border: Border.all(color: c.accentBorder, width: 2),
           ),
-          child: Icon(Icons.person_rounded, size: 36, color: cs.primary),
+          child: Icon(Icons.person_rounded, size: 36, color: c.accentInk),
         ),
       ),
       const SizedBox(height: 10),
@@ -548,7 +672,7 @@ class _HeroHeader extends StatelessWidget {
             textAlign: TextAlign.center,
             textCapitalization: TextCapitalization.words,
             style: nameStyle,
-            cursorColor: cs.primary,
+            cursorColor: c.accent,
             decoration: const InputDecoration(
               border: InputBorder.none,
               focusedBorder: InputBorder.none,
@@ -578,9 +702,7 @@ class _HeroHeader extends StatelessWidget {
               const SizedBox(width: 14),
               GestureDetector(
                 onTap: onStartEdit,
-                child: Icon(Icons.edit_rounded,
-                    size: 22,
-                    color: cs.onSurface.withValues(alpha: 0.35)),
+                child: Icon(Icons.edit_rounded, size: 22, color: c.inkSubtle),
               ),
             ],
           ),
@@ -598,16 +720,15 @@ class _HeroHeader extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 6),
                     decoration: BoxDecoration(
-                      color: cs.primary.withValues(alpha: 0.18),
+                      color: c.accentBg,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: cs.primary.withValues(alpha: 0.4)),
+                      border: Border.all(color: c.accentBorder),
                     ),
                     child: Text('Done',
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: cs.primary)),
+                            color: c.accentInk)),
                   ),
                 ),
               )
@@ -624,7 +745,7 @@ class _HeroHeader extends StatelessWidget {
           const SizedBox(width: 8),
           _Badge(
             label: '${calc!.dailyCalories.round()} kcal/day',
-            color: cs.primary,
+            color: c.accent,
           ),
         ]),
       ],
@@ -646,16 +767,18 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final fg = c.readableTint(color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: c.isDark ? 0.14 : 0.12),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(label,
           style: TextStyle(
-              fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+              fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
     );
   }
 }
@@ -668,13 +791,9 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return LiquidGlassContainer(
       borderRadius: 20,
       blurSigma: 10,
-      tintColor: isDark
-          ? Colors.white.withValues(alpha: 0.10)
-          : Colors.white.withValues(alpha: 0.80),
       padding: EdgeInsets.zero,
       child: Column(children: children),
     );
@@ -702,7 +821,8 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
+    final fgIcon = c.readableTint(iconColor);
     return Column(
       children: [
         InkWell(
@@ -717,10 +837,10 @@ class _InfoRow extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.15),
+                  color: iconColor.withValues(alpha: c.isDark ? 0.15 : 0.12),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, size: 16, color: iconColor),
+                child: Icon(icon, size: 16, color: fgIcon),
               ),
               const SizedBox(width: 12),
               if (valueWidget != null) ...[
@@ -729,8 +849,10 @@ class _InfoRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(label,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w500, fontSize: 14)),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              color: c.inkPrimary)),
                       const SizedBox(height: 6),
                       valueWidget!,
                     ],
@@ -739,17 +861,15 @@ class _InfoRow extends StatelessWidget {
               ] else ...[
                 Expanded(
                     child: Text(label,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w500, fontSize: 14))),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                            color: c.inkPrimary))),
                 Text(value ?? '',
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: cs.onSurface.withValues(alpha: 0.5))),
+                    style: TextStyle(fontSize: 14, color: c.inkMuted)),
                 if (onTap != null) ...[
                   const SizedBox(width: 4),
-                  Icon(Icons.chevron_right,
-                      size: 16,
-                      color: cs.onSurface.withValues(alpha: 0.25)),
+                  Icon(Icons.chevron_right, size: 16, color: c.inkSubtle),
                 ],
               ],
             ]),
@@ -760,7 +880,7 @@ class _InfoRow extends StatelessWidget {
               height: 1,
               indent: 60,
               endIndent: 16,
-              color: cs.onSurface.withValues(alpha: 0.07)),
+              color: c.divider),
       ],
     );
   }
@@ -780,7 +900,7 @@ class _GenderPills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     return Row(
       children: _options.map((opt) {
         final isSelected = selected == opt.$1;
@@ -793,22 +913,16 @@ class _GenderPills extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? cs.primary.withValues(alpha: 0.2)
-                    : cs.onSurface.withValues(alpha: 0.06),
+                color: isSelected ? c.accentBg : c.subtleFill,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                    color: isSelected
-                        ? cs.primary.withValues(alpha: 0.5)
-                        : Colors.transparent),
+                    color: isSelected ? c.accentBorder : c.subtleBorder),
               ),
               child: Text(opt.$2,
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isSelected
-                          ? cs.primary
-                          : cs.onSurface.withValues(alpha: 0.5))),
+                      color: isSelected ? c.accentInk : c.inkMuted)),
             ),
           ),
         );
@@ -833,7 +947,7 @@ class _GoalGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -848,14 +962,10 @@ class _GoalGrid extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? cs.primary.withValues(alpha: 0.18)
-                  : cs.onSurface.withValues(alpha: 0.06),
+              color: isSelected ? c.accentBg : c.subtleFill,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                  color: isSelected
-                      ? cs.primary.withValues(alpha: 0.5)
-                      : Colors.transparent),
+                  color: isSelected ? c.accentBorder : c.subtleBorder),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -866,9 +976,7 @@ class _GoalGrid extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? cs.primary
-                            : cs.onSurface.withValues(alpha: 0.6))),
+                        color: isSelected ? c.accentInk : c.inkSecondary)),
               ],
             ),
           ),
@@ -895,7 +1003,7 @@ class _ActivitySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     return Row(
       children: _levels.map((l) {
         final (key, emoji, name, days) = l;
@@ -908,14 +1016,10 @@ class _ActivitySelector extends StatelessWidget {
               margin: const EdgeInsets.only(right: 6),
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? cs.primary.withValues(alpha: 0.18)
-                    : cs.onSurface.withValues(alpha: 0.05),
+                color: isSelected ? c.accentBg : c.subtleFill,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isSelected
-                      ? cs.primary.withValues(alpha: 0.55)
-                      : Colors.transparent,
+                  color: isSelected ? c.accentBorder : c.subtleBorder,
                   width: 1.5,
                 ),
               ),
@@ -927,15 +1031,13 @@ class _ActivitySelector extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
-                        color: isSelected
-                            ? cs.primary
-                            : cs.onSurface.withValues(alpha: 0.5))),
+                        color: isSelected ? c.accentInk : c.inkSecondary)),
                 const SizedBox(height: 2),
                 Text(days,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 8,
-                        color: cs.onSurface.withValues(alpha: 0.3),
+                        color: c.inkMuted,
                         height: 1.2)),
               ]),
             ),
@@ -954,8 +1056,9 @@ class _ResultsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     final bmiColor = _bmiColor(calc.bmi);
+    final bmiInk = c.readableTint(bmiColor);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -964,19 +1067,19 @@ class _ResultsCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            cs.primary.withValues(alpha: 0.18),
-            cs.primary.withValues(alpha: 0.06),
+            c.accent.withValues(alpha: c.isDark ? 0.18 : 0.12),
+            c.accentSecondary.withValues(alpha: c.isDark ? 0.06 : 0.04),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: cs.primary.withValues(alpha: 0.22)),
+        border: Border.all(color: c.accentBorder),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('✦  Calculated for you',
             style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: cs.primary.withValues(alpha: 0.8),
+                color: c.accentInk,
                 letterSpacing: 0.8)),
         const SizedBox(height: 12),
 
@@ -1008,7 +1111,7 @@ class _ResultsCard extends StatelessWidget {
                         width: 10, height: 10,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white,
+                          color: c.onAccent,
                           border: Border.all(color: bmiColor, width: 2),
                         ),
                       ),
@@ -1019,14 +1122,14 @@ class _ResultsCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: bmiColor.withValues(alpha: 0.15),
+                    color: bmiColor.withValues(alpha: c.isDark ? 0.15 : 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(calc.bmiCategory,
                       style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: bmiColor)),
+                          color: bmiInk)),
                 ),
               ],
             ),
@@ -1041,14 +1144,14 @@ class _ResultsCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.15),
+                  color: c.accentBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(calc.goalLabel,
                     style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: cs.primary)),
+                        color: c.accentInk)),
               ),
             ),
           )),
@@ -1098,29 +1201,30 @@ class _ResultBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.2),
+        color: c.isDark ? c.modalBg.withValues(alpha: 0.55) : c.elevatedBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: cs.onSurface.withValues(alpha: 0.06)),
+        border: Border.all(color: c.cardBorder),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: cs.onSurface.withValues(alpha: 0.4),
+                color: c.inkMuted,
                 letterSpacing: 0.6)),
         const SizedBox(height: 4),
         Text(value,
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+            style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: c.inkPrimary)),
         if (unit != null)
           Text(unit!,
-              style: TextStyle(
-                  fontSize: 10,
-                  color: cs.onSurface.withValues(alpha: 0.4))),
+              style: TextStyle(fontSize: 10, color: c.inkMuted)),
         if (bottom != null) bottom!,
       ]),
     );
@@ -1135,28 +1239,28 @@ class _MacroBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
+    final fg = c.readableTint(color);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.2),
+        color: c.isDark ? c.modalBg.withValues(alpha: 0.55) : c.elevatedBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.onSurface.withValues(alpha: 0.06)),
+        border: Border.all(color: c.cardBorder),
       ),
       child: Column(children: [
         Text(label,
             style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: cs.onSurface.withValues(alpha: 0.4),
+                color: c.inkMuted,
                 letterSpacing: 0.5)),
         const SizedBox(height: 3),
         Text(value,
             style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.w800, color: color)),
+                fontSize: 18, fontWeight: FontWeight.w800, color: fg)),
         Text('g/day',
-            style: TextStyle(
-                fontSize: 9, color: cs.onSurface.withValues(alpha: 0.35))),
+            style: TextStyle(fontSize: 9, color: c.inkMuted)),
       ]),
     );
   }
@@ -1187,7 +1291,7 @@ class _PacePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     final options = goal == 'lose' ? _loseOptions : _buildOptions;
 
     return Column(
@@ -1197,7 +1301,7 @@ class _PacePicker extends StatelessWidget {
             style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: cs.onSurface.withValues(alpha: 0.35),
+                color: c.inkMuted,
                 letterSpacing: 0.8)),
         const SizedBox(height: 10),
         Row(
@@ -1210,6 +1314,7 @@ class _PacePicker extends StatelessWidget {
                 : warning == 'warn'
                     ? const Color(0xFFFF9F0A)
                     : const Color(0xFF34C759);
+            final pillInk = c.readableTint(pillColor);
             final kcalStr = goal == 'lose' ? '−$kcal kcal' : '+$kcal kcal';
 
             return Expanded(
@@ -1221,13 +1326,13 @@ class _PacePicker extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? pillColor.withValues(alpha: 0.18)
-                        : cs.onSurface.withValues(alpha: 0.05),
+                        ? pillColor.withValues(alpha: c.isDark ? 0.18 : 0.13)
+                        : c.subtleFill,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isSelected
                           ? pillColor.withValues(alpha: 0.55)
-                          : Colors.transparent,
+                          : c.subtleBorder,
                       width: 1.5,
                     ),
                   ),
@@ -1238,33 +1343,29 @@ class _PacePicker extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
-                            color: isSelected
-                                ? pillColor
-                                : cs.onSurface.withValues(alpha: 0.55))),
+                            color: isSelected ? pillInk : c.inkSecondary)),
                     const SizedBox(height: 2),
                     Text(label,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 8.5,
                             fontWeight: FontWeight.w600,
-                            color: isSelected
-                                ? pillColor.withValues(alpha: 0.8)
-                                : cs.onSurface.withValues(alpha: 0.3))),
+                            color: isSelected ? pillInk : c.inkMuted)),
                     const SizedBox(height: 5),
                     Container(
                       padding:
                           const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                       decoration: BoxDecoration(
-                        color:
-                            pillColor.withValues(alpha: isSelected ? 0.15 : 0.07),
+                        color: pillColor.withValues(
+                            alpha: isSelected ? 0.15 : 0.09),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(kcalStr,
                           style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w700,
-                              color: pillColor
-                                  .withValues(alpha: isSelected ? 0.9 : 0.45))),
+                              color: pillInk.withValues(
+                                  alpha: isSelected ? 0.95 : 0.65))),
                     ),
                   ]),
                 ),
@@ -1297,9 +1398,11 @@ class _PaceWarningBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final isDanger = level == 'danger';
-    final color =
-        isDanger ? const Color(0xFFFF453A) : const Color(0xFFFF9F0A);
+    final fg = isDanger ? c.dangerFg : c.warningFg;
+    final bg = isDanger ? c.dangerBg : c.warningBg;
+    final border = isDanger ? c.dangerBorder : c.warningBorder;
 
     final message = isDanger
         ? (goal == 'lose'
@@ -1312,9 +1415,9 @@ class _PaceWarningBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.09),
+        color: bg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: border),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(isDanger ? '⛔' : '⚠️', style: const TextStyle(fontSize: 16)),
@@ -1325,19 +1428,19 @@ class _PaceWarningBanner extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
-                    color: color)),
+                    color: fg)),
             const SizedBox(height: 3),
             Text(message,
                 style: TextStyle(
                     fontSize: 11.5,
-                    color: color.withValues(alpha: 0.8),
+                    color: c.inkSecondary,
                     height: 1.45)),
             const SizedBox(height: 6),
             Text('You can still proceed — this is your choice.',
                 style: TextStyle(
                     fontSize: 10.5,
                     fontStyle: FontStyle.italic,
-                    color: color.withValues(alpha: 0.55))),
+                    color: c.inkMuted)),
           ]),
         ),
       ]),
@@ -1353,12 +1456,13 @@ class _TimelineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     final weeks = calc.estimatedWeeks!;
     final dateLabel = calc.estimatedDateLabel;
     final isLosing = calc.fitnessGoal == 'lose';
 
     final color = isLosing ? const Color(0xFF32ADE6) : const Color(0xFF34C759);
+    final fg = c.readableTint(color);
     final icon = isLosing ? '📉' : '📈';
     final verb = isLosing ? 'reach' : 'reach';
     final targetStr =
@@ -1370,9 +1474,9 @@ class _TimelineCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
+        color: color.withValues(alpha: c.isDark ? 0.07 : 0.09),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -1382,7 +1486,7 @@ class _TimelineCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: color,
+                  color: fg,
                   letterSpacing: 0.3)),
           const Spacer(),
           if (dateLabel != null)
@@ -1396,7 +1500,7 @@ class _TimelineCard extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: color)),
+                      color: fg)),
             ),
         ]),
         const SizedBox(height: 12),
@@ -1405,7 +1509,7 @@ class _TimelineCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 42,
                   fontWeight: FontWeight.w900,
-                  color: cs.onSurface,
+                  color: c.inkPrimary,
                   height: 1.0)),
           const SizedBox(width: 6),
           Padding(
@@ -1414,7 +1518,7 @@ class _TimelineCard extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: cs.onSurface.withValues(alpha: 0.5),
+                    color: c.inkMuted,
                     height: 1.4)),
           ),
         ]),
@@ -1425,7 +1529,7 @@ class _TimelineCard extends StatelessWidget {
           child: Stack(children: [
             Container(
                 height: 6,
-                color: color.withValues(alpha: 0.12)),
+                color: color.withValues(alpha: 0.15)),
             Container(
                 height: 6,
                 width: 0, // no progress yet — user just set the goal
@@ -1437,13 +1541,9 @@ class _TimelineCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('${calc.weightKg.toStringAsFixed(1)} kg now',
-                style: TextStyle(
-                    fontSize: 10,
-                    color: cs.onSurface.withValues(alpha: 0.35))),
+                style: TextStyle(fontSize: 10, color: c.inkMuted)),
             Text('$targetStr goal',
-                style: TextStyle(
-                    fontSize: 10,
-                    color: cs.onSurface.withValues(alpha: 0.35))),
+                style: TextStyle(fontSize: 10, color: c.inkMuted)),
           ],
         ),
         const SizedBox(height: 10),
@@ -1451,7 +1551,7 @@ class _TimelineCard extends StatelessWidget {
           'At ${calc.weeklyRateKg < 0.15 ? calc.weeklyRateKg.toStringAsFixed(2) : calc.weeklyRateKg.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '')} kg/week · ${(calc.dailyCalories - calc.tdee).abs().round()} kcal ${isLosing ? 'deficit' : 'surplus'}/day · ${totalDiff.toStringAsFixed(1)} kg to go',
           style: TextStyle(
               fontSize: 10.5,
-              color: cs.onSurface.withValues(alpha: 0.4),
+              color: c.inkMuted,
               height: 1.3),
         ),
       ]),
@@ -1467,12 +1567,10 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Text(label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.45),
+              color: c.inkMuted,
               letterSpacing: 1.2,
               fontWeight: FontWeight.w700,
             ));

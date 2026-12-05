@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -15,10 +16,11 @@ Future<void> showChallengeAttemptSheet(
   WidgetRef ref,
   ChallengeViewData data,
 ) {
+    final c = context.colors;
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF131827),
+    backgroundColor: c.modalBg,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
@@ -299,6 +301,7 @@ class _ChallengeAttemptSheetState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final data = widget.data;
     final mode = data.mode;
 
@@ -316,7 +319,7 @@ class _ChallengeAttemptSheetState
             width: 38,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: c.inkSubtle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -335,20 +338,20 @@ class _ChallengeAttemptSheetState
                 value: data.previousAttempt != null
                     ? data.formatAttempt(data.previousAttempt!)
                     : '—',
-                color: Colors.white70,
+                color: c.inkSecondary,
               ),
               const SizedBox(width: 8),
               _MetricBox(
                 label: 'CURRENT BEST',
                 value: data.bestLabel,
-                color: const Color(0xFFFBBF24),
+                color: c.warningFg,
                 highlighted: _crossedBest,
               ),
               const SizedBox(width: 8),
               _MetricBox(
                 label: 'GOAL',
                 value: data.targetLabel,
-                color: const Color(0xFF34D399),
+                color: c.successFg,
                 highlighted: _crossedGoal,
               ),
             ],
@@ -367,6 +370,7 @@ class _ChallengeAttemptSheetState
   }
 
   Widget _buildTimedBody() {
+    final c = context.colors;
     final goal = _goalSec > 0 ? _goalSec : 60;
     final progress = switch (_phase) {
       _TimerPhase.ready => 0.0,
@@ -375,11 +379,11 @@ class _ChallengeAttemptSheetState
         (_elapsedSeconds / goal).clamp(0.0, 1.0),
     };
     final ringColor = switch (_phase) {
-      _TimerPhase.countdown => const Color(0xFFFBBF24),
+      _TimerPhase.countdown => c.warningFg,
       _TimerPhase.running =>
-        _crossedGoal ? const Color(0xFF34D399) : const Color(0xFF38BDF8),
-      _TimerPhase.review => const Color(0xFF34D399),
-      _TimerPhase.ready => const Color(0xFF38BDF8),
+        _crossedGoal ? c.successFg : c.accentInk,
+      _TimerPhase.review => c.successFg,
+      _TimerPhase.ready => c.accentInk,
     };
 
     return Column(
@@ -396,7 +400,7 @@ class _ChallengeAttemptSheetState
                 child: CircularProgressIndicator(
                   value: progress,
                   strokeWidth: 8,
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: c.subtleFillStrong,
                   valueColor: AlwaysStoppedAnimation<Color>(ringColor),
                   strokeCap: StrokeCap.round,
                 ),
@@ -432,7 +436,7 @@ class _ChallengeAttemptSheetState
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: c.inkMuted,
                       ),
                     ),
                   ],
@@ -448,8 +452,8 @@ class _ChallengeAttemptSheetState
             onPressed: _startPrepCountdown,
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
-              backgroundColor: const Color(0xFF38BDF8),
-              foregroundColor: const Color(0xFF082F49),
+              backgroundColor: c.accentInk,
+              foregroundColor: Colors.white,
             ),
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text(
@@ -518,8 +522,8 @@ class _ChallengeAttemptSheetState
             onPressed: _saving ? null : _saveAttempt,
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
-              backgroundColor: const Color(0xFF34D399),
-              foregroundColor: const Color(0xFF052E16),
+              backgroundColor: c.successFg,
+              foregroundColor: Colors.white,
             ),
             icon: const Icon(Icons.check_rounded),
             label: Text(
@@ -533,6 +537,7 @@ class _ChallengeAttemptSheetState
   }
 
   Widget _buildBodyweightBody() {
+    final c = context.colors;
     return Column(
       children: [
         Row(
@@ -585,8 +590,8 @@ class _ChallengeAttemptSheetState
           onPressed: _saving ? null : _saveAttempt,
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF34D399),
-            foregroundColor: const Color(0xFF052E16),
+            backgroundColor: c.successFg,
+            foregroundColor: Colors.white,
           ),
           icon: const Icon(Icons.check_rounded),
           label: const Text(
@@ -599,6 +604,7 @@ class _ChallengeAttemptSheetState
   }
 
   Widget _buildWeightedBody() {
+    final c = context.colors;
     return Column(
       children: [
         Row(
@@ -634,8 +640,8 @@ class _ChallengeAttemptSheetState
           onPressed: _saving ? null : _saveAttempt,
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF38BDF8),
-            foregroundColor: const Color(0xFF082F49),
+            backgroundColor: c.accentInk,
+            foregroundColor: Colors.white,
           ),
           icon: const Icon(Icons.check_rounded),
           label: const Text(
@@ -663,18 +669,19 @@ class _MetricBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
         decoration: BoxDecoration(
           color: highlighted
               ? color.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.04),
+              : c.subtleFill,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: highlighted
                 ? color.withValues(alpha: 0.6)
-                : Colors.white.withValues(alpha: 0.09),
+                : c.subtleFillStrong,
           ),
         ),
         child: Column(

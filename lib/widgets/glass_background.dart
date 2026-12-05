@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Subtle ambient radial glow centred in the upper portion of the screen —
-/// matches the Option B mockup. No blobs, no animation, no scroll artefacts.
+/// adapts intensity to the active surface theme (Obsidian Glass vs Warm Stone).
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     return IgnorePointer(
       child: CustomPaint(
-        painter: _GlowPainter(primary),
+        painter: _GlowPainter(c.accent, c.glowAlpha),
       ),
     );
   }
@@ -18,7 +19,8 @@ class GlassBackground extends StatelessWidget {
 
 class _GlowPainter extends CustomPainter {
   final Color primary;
-  const _GlowPainter(this.primary);
+  final double alpha;
+  const _GlowPainter(this.primary, this.alpha);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -30,7 +32,7 @@ class _GlowPainter extends CustomPainter {
     final paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          primary.withValues(alpha: 0.13),
+          primary.withValues(alpha: alpha),
           primary.withValues(alpha: 0.0),
         ],
         stops: const [0.0, 1.0],
@@ -39,5 +41,6 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) => old.primary != primary;
+  bool shouldRepaint(_GlowPainter old) =>
+      old.primary != primary || old.alpha != alpha;
 }

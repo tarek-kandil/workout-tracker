@@ -8,6 +8,7 @@ import '../../providers/muscle_volume_provider.dart';
 import '../../providers/next_workout_provider.dart';
 import '../../providers/program_providers.dart';
 import '../../utils/rir_conversion.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/glass_route.dart';
 import '../../widgets/liquid_glass_container.dart';
@@ -228,6 +229,7 @@ class _ProgramSetupScreenState extends ConsumerState<ProgramSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final appBarTitle = _isEditing
         ? widget.existingProgram!.name
         : 'New Program';
@@ -320,7 +322,7 @@ class _ProgramSetupScreenState extends ConsumerState<ProgramSetupScreen> {
                       children: [
                         Icon(Icons.calendar_today_outlined,
                             size: 16,
-                            color: Colors.white.withValues(alpha: 0.4)),
+                            color: c.inkMuted),
                         const SizedBox(width: 8),
                         Text(
                           '${_durationCtrl.text} weeks',
@@ -328,7 +330,7 @@ class _ProgramSetupScreenState extends ConsumerState<ProgramSetupScreen> {
                               .textTheme
                               .bodyMedium
                               ?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.65)),
+                                  color: c.inkSecondary),
                         ),
                       ],
                     ),
@@ -386,7 +388,7 @@ class _ProgramSetupScreenState extends ConsumerState<ProgramSetupScreen> {
                     child: Text(
                       'Save the program first to add workouts.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.4),
+                            color: c.inkMuted,
                           ),
                     ),
                   ),
@@ -536,6 +538,7 @@ class _WodListState extends ConsumerState<_WodList> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     // Sync from provider after external edits (e.g. returning from WodSetupScreen)
     ref.listen(wodTemplatesForPhaseProvider(widget.phaseId), (_, next) {
       next.whenData((wods) {
@@ -561,7 +564,7 @@ class _WodListState extends ConsumerState<_WodList> {
                   ? 'No workouts in this program.'
                   : 'No workouts yet — add your first workout below.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: c.inkMuted,
                   ),
             ),
             if (!widget.readOnly) ...[
@@ -676,6 +679,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final templateExercisesAsync =
         ref.watch(wodTemplateExercisesProvider(widget.wod.id));
     final circuitGroupsAsync = ref.watch(wodCircuitGroupsProvider(widget.wod.id));
@@ -721,12 +725,12 @@ class _WodTileState extends ConsumerState<_WodTile> {
     // ── Inner card ────────────────────────────────────────────────────────
     final inner = Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: c.subtleFill,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: _editing
-              ? const Color(0xFF6366F1).withValues(alpha: 0.3)
-              : Colors.white.withValues(alpha: 0.09),
+              ? c.accent.withValues(alpha: 0.3)
+              : c.subtleFillStrong,
         ),
       ),
       child: Stack(
@@ -744,7 +748,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
                 gradient: LinearGradient(
                   colors: [
                     Colors.white.withValues(alpha: 0.0),
-                    Colors.white.withValues(alpha: 0.18),
+                    c.inkPrimary.withValues(alpha: 0.12),
                     Colors.white.withValues(alpha: 0.0),
                   ],
                 ),
@@ -768,7 +772,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
                         child: Icon(
                           Icons.drag_handle,
                           size: 18,
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: c.inkSubtle,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -778,21 +782,19 @@ class _WodTileState extends ConsumerState<_WodTile> {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1)
-                            .withValues(alpha: 0.18),
+                        color: c.accent.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(9),
                         border: Border.all(
-                          color: const Color(0xFF6366F1)
-                              .withValues(alpha: 0.28),
+                          color: c.accent.withValues(alpha: 0.28),
                         ),
                       ),
                       child: Center(
                         child: Text(
                           '${widget.wod.wodNumber}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF818CF8),
+                            color: c.accentInk,
                           ),
                         ),
                       ),
@@ -815,13 +817,13 @@ class _WodTileState extends ConsumerState<_WodTile> {
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: -0.2,
                                       ),
-                                      decoration: const InputDecoration(
+                                      decoration: InputDecoration(
                                         isDense: true,
                                         contentPadding: EdgeInsets.zero,
                                         border: InputBorder.none,
                                         focusedBorder: UnderlineInputBorder(
                                           borderSide: BorderSide(
-                                            color: Color(0xFF6366F1),
+                                            color: c.accent,
                                             width: 1.5,
                                           ),
                                         ),
@@ -881,7 +883,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
                   child: Divider(
                     height: 1,
-                    color: Colors.white.withValues(alpha: 0.07),
+                    color: c.divider,
                   ),
                 ),
 
@@ -893,7 +895,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
                       ? Text(
                           'No exercises yet',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.28),
+                                color: c.inkSubtle,
                               ),
                         )
                       : Column(
@@ -930,7 +932,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
                   child: Text(
                     'No exercises',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.28),
+                          color: c.inkSubtle,
                         ),
                   ),
                 ),
@@ -966,6 +968,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
     WodTemplateExercise te,
     Map<int, Exercise> exerciseMap,
   ) {
+    final c = context.colors;
     final exercise = exerciseMap[te.exerciseId];
     final name = exercise?.name ?? '…';
     final isTimed = exercise?.isTimed ?? false;
@@ -981,14 +984,14 @@ class _WodTileState extends ConsumerState<_WodTile> {
           margin: const EdgeInsets.only(right: 8, top: 1),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF6366F1).withValues(alpha: 0.5),
+            color: c.accent.withValues(alpha: 0.5),
           ),
         ),
         Expanded(
           child: Text(
             name,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: c.inkMuted,
                 ),
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
@@ -1000,7 +1003,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
           padding:
               const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: c.subtleFill,
             borderRadius: BorderRadius.circular(7),
           ),
           child: Text(
@@ -1027,6 +1030,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
     Map<int, Exercise> exerciseMap,
     Map<int, List<WodTemplateExercise>> circuitExMap,
   ) {
+    final c = context.colors;
     final exercises = circuitExMap[group.id] ?? [];
     final circuitName =
         (group.name != null && group.name!.isNotEmpty)
@@ -1035,10 +1039,10 @@ class _WodTileState extends ConsumerState<_WodTile> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1).withValues(alpha: 0.06),
+        color: c.accent.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.22),
+          color: c.accent.withValues(alpha: 0.22),
         ),
       ),
       child: Column(
@@ -1049,16 +1053,16 @@ class _WodTileState extends ConsumerState<_WodTile> {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
             child: Row(
               children: [
-                const Icon(Icons.loop,
-                    size: 11, color: Color(0xFF818CF8)),
+                Icon(Icons.loop,
+                    size: 11, color: c.accentInk),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     circuitName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF818CF8),
+                      color: c.accentInk,
                       letterSpacing: 0.2,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1079,7 +1083,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
           if (exercises.isNotEmpty) ...[
             Divider(
                 height: 1,
-                color: const Color(0xFF6366F1).withValues(alpha: 0.15)),
+                color: c.accent.withValues(alpha: 0.15)),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
               child: Column(
@@ -1104,6 +1108,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
     WodTemplateExercise te,
     Map<int, Exercise> exerciseMap,
   ) {
+    final c = context.colors;
     final exercise = exerciseMap[te.exerciseId];
     final name = exercise?.name ?? '…';
     final isTimed = exercise?.isTimed ?? false;
@@ -1119,14 +1124,14 @@ class _WodTileState extends ConsumerState<_WodTile> {
           margin: const EdgeInsets.only(right: 7, top: 1),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+            color: c.accent.withValues(alpha: 0.4),
           ),
         ),
         Expanded(
           child: Text(
             name,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: c.inkMuted,
                 ),
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
@@ -1138,7 +1143,7 @@ class _WodTileState extends ConsumerState<_WodTile> {
           padding:
               const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: c.subtleFill,
             borderRadius: BorderRadius.circular(7),
           ),
           child: Text(

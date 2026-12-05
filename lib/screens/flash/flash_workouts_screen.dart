@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +21,7 @@ class FlashWorkoutsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final flashAsync = ref.watch(flashWorkoutsProvider);
 
     return Scaffold(
@@ -42,12 +44,12 @@ class FlashWorkoutsScreen extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.bolt_rounded,
-                          size: 64, color: Colors.white.withValues(alpha: 0.3)),
+                          size: 64, color: c.inkSubtle),
                       const SizedBox(height: 16),
                       Text(
                         'No flash workouts yet',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: c.inkMuted,
                             ),
                       ),
                       const SizedBox(height: 8),
@@ -55,7 +57,7 @@ class FlashWorkoutsScreen extends ConsumerWidget {
                         'Create quick routines like mobility or abs outside your main program.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.25),
+                              color: c.inkSubtle,
                             ),
                       ),
                     ],
@@ -296,7 +298,7 @@ class _FlashWorkoutDialogState extends ConsumerState<_FlashWorkoutDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = context.colors;
 
     return AlertDialog(
       title: Text(_isEditing ? 'Edit Flash Workout' : 'Add Flash Workout'),
@@ -319,7 +321,7 @@ class _FlashWorkoutDialogState extends ConsumerState<_FlashWorkoutDialog> {
             Row(
               children: [
                 Icon(Icons.timer_outlined,
-                    size: 18, color: scheme.onSurface.withValues(alpha: 0.6)),
+                    size: 18, color: c.inkMuted),
                 const SizedBox(width: 8),
                 Text('Default rest',
                     style: Theme.of(context).textTheme.bodyMedium),
@@ -386,6 +388,7 @@ class _FlashWorkoutTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final result = ref.watch(flashWorkoutResultProvider(wod.id)).valueOrNull;
@@ -396,7 +399,7 @@ class _FlashWorkoutTile extends ConsumerWidget {
             List.filled(7, false);
     final doneToday = days.isNotEmpty && days.last;
 
-    final accentColor = doneToday ? Colors.green : const Color(0xFF38BDF8);
+    final accentColor = doneToday ? c.successFg : c.accentInk;
     final exerciseCount = result?.allExercises.length ?? 0;
 
     final parts = <String>[
@@ -460,7 +463,7 @@ class _FlashWorkoutTile extends ConsumerWidget {
             subtitle: Text(
               parts.join('  ·  '),
               style: theme.textTheme.bodySmall
-                  ?.copyWith(color: cs.onSurface.withValues(alpha: 0.5)),
+                  ?.copyWith(color: c.inkMuted),
             ),
             onTap: onEditExercises,
             trailing: PopupMenuButton<_FlashAction>(

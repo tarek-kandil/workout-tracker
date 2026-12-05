@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../../../providers/weight_goal_providers.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/weight_goal_calculations.dart';
 import '../../../utils/weight_goal_ui.dart';
 import '../../../widgets/glass_card.dart';
@@ -18,8 +19,9 @@ class WeightGoalCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final vm = ref.watch(weightGoalHomeViewModelProvider);
-    final style = WeightGoalStatusStyle.of(vm.verdict);
+    final style = WeightGoalStatusStyle.of(vm.verdict, isDark: c.isDark);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,21 +31,21 @@ class WeightGoalCard extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: c.divider,
               ),
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Text('⚖️', style: TextStyle(fontSize: 15)),
-              SizedBox(width: 7),
+              const Text('⚖️', style: TextStyle(fontSize: 15)),
+              const SizedBox(width: 7),
               Text(
                 'BODYWEIGHT',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.9,
-                  color: Colors.white,
+                  color: c.inkPrimary,
                 ),
               ),
             ],
@@ -74,21 +76,25 @@ class _EmptyBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Row(
       children: [
-        Icon(Icons.flag_outlined, size: 32, color: Colors.white.withValues(alpha: 0.4)),
+        Icon(Icons.flag_outlined, size: 32, color: c.inkMuted),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('Set your weight goal',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text('Set your weight goal',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: c.inkPrimary)),
               const SizedBox(height: 4),
               Text(
                 'Get a personalized calorie target and coach.',
-                style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.5)),
+                style: TextStyle(fontSize: 12, color: c.inkMuted),
               ),
             ],
           ),
@@ -96,14 +102,15 @@ class _EmptyBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
+            color: c.accentBg,
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: c.accentBorder),
           ),
           child: Text('Set goal',
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.primary)),
+                  color: c.accentInk)),
         ),
       ],
     );
@@ -117,6 +124,7 @@ class _PlanBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final reached = vm.verdict == WeightGoalVerdict.goalReached;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,12 +139,15 @@ class _PlanBody extends StatelessWidget {
                     vm.latestWeightKg != null
                         ? '${vm.latestWeightKg!.toStringAsFixed(1)} kg'
                         : '— kg',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: c.inkPrimary),
                   ),
                   if (vm.trendWeightKg != null)
                     Text(
                       'Trend ${vm.trendWeightKg!.toStringAsFixed(1)} kg',
-                      style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.5)),
+                      style: TextStyle(fontSize: 11, color: c.inkMuted),
                     ),
                 ],
               ),
@@ -175,14 +186,14 @@ class _PlanBody extends StatelessWidget {
                         ? 'Next weigh-in in ${vm.daysUntilNextWeighIn}d'
                         : 'Log a weigh-in',
                 color: vm.weighInOverdue
-                    ? const Color(0xFFFF9F0A)
-                    : Colors.white.withValues(alpha: 0.6),
+                    ? c.warningFg
+                    : c.inkMuted,
               ),
               if (vm.todayCalories != null)
                 _Chip(
                   icon: Icons.local_fire_department_rounded,
                   label: '${vm.todayCalories!.round()} kcal today',
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: c.inkMuted,
                 ),
             ],
           ],
@@ -225,6 +236,7 @@ class _MiniSparkline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     if (points.length < 2) return const SizedBox(width: 70, height: 36);
 
     final actualSpots = <FlSpot>[];
@@ -253,14 +265,14 @@ class _MiniSparkline extends StatelessWidget {
           lineBarsData: [
             LineChartBarData(
               spots: projectedSpots,
-              color: const Color(0xFF818CF8),
+              color: c.inkSubtle,
               barWidth: 1.5,
               dashArray: [4, 3],
               dotData: const FlDotData(show: false),
             ),
             LineChartBarData(
               spots: actualSpots,
-              color: const Color(0xFF38BDF8),
+              color: c.accent,
               barWidth: 2,
               isCurved: true,
               dotData: const FlDotData(show: false),

@@ -18,6 +18,7 @@ import '../../providers/flash_workouts_providers.dart';
 import '../../providers/home_providers.dart';
 import '../../providers/next_workout_provider.dart';
 import '../../providers/program_providers.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/celebration_overlay.dart';
 import '../../widgets/glass_background.dart';
 import 'models/session_models.dart';
@@ -1564,7 +1565,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 36, height: 3, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            Container(width: 36, height: 3, decoration: BoxDecoration(color: context.colors.inkSubtle, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 14),
             if (standalone != null)
               ActionTile(icon: Icons.notes_rounded, label: 'Notes',
@@ -1597,7 +1598,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 36, height: 3, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            Container(width: 36, height: 3, decoration: BoxDecoration(color: context.colors.inkSubtle, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 14),
             ActionTile(icon: Icons.notes_rounded, label: 'Notes',
                 onTap: () { Navigator.pop(ctx); _showExerciseNotesSheet(entry); }),
@@ -1624,7 +1625,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 36, height: 3, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            Container(width: 36, height: 3, decoration: BoxDecoration(color: context.colors.inkSubtle, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 14),
             ActionTile(icon: Icons.add, label: 'Add Exercise',
                 onTap: () { Navigator.pop(ctx); _showAddExerciseSheet(itemIdx + 1); }),
@@ -1728,7 +1729,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(
-              child: Container(width: 36, height: 3, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              child: Container(width: 36, height: 3, decoration: BoxDecoration(color: context.colors.inkSubtle, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
             Text(
@@ -2196,7 +2197,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(
-              child: Container(width: 36, height: 3, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              child: Container(width: 36, height: 3, decoration: BoxDecoration(color: context.colors.inkSubtle, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
             Text(
@@ -2749,6 +2750,7 @@ class _EditSetSheetState extends State<_EditSetSheet> {
 
   @override
   Widget build(BuildContext ctx) {
+    final c = ctx.colors;
     final isTimed = widget.trackingMode == ExerciseTrackingMode.timed;
     final showWeight = widget.trackingMode == ExerciseTrackingMode.weightedReps;
     final current = widget.current;
@@ -2756,22 +2758,22 @@ class _EditSetSheetState extends State<_EditSetSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1e2030),
+          color: c.modalBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+          Text(widget.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.inkPrimary)),
           const SizedBox(height: 4),
-          Text(widget.exerciseName, style: const TextStyle(fontSize: 12, color: Colors.white54)),
+          Text(widget.exerciseName, style: TextStyle(fontSize: 12, color: c.inkMuted)),
           const SizedBox(height: 20),
           if (showWeight) ...[
             TextField(
               controller: weightCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               autofocus: true,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: 'Weight (kg)', labelStyle: TextStyle(color: Colors.white54)),
+              style: TextStyle(color: c.inkPrimary),
+              decoration: InputDecoration(labelText: 'Weight (kg)', labelStyle: TextStyle(color: c.inkMuted)),
             ),
             const SizedBox(height: 12),
           ],
@@ -2779,10 +2781,10 @@ class _EditSetSheetState extends State<_EditSetSheet> {
             controller: secondaryCtrl,
             keyboardType: TextInputType.number,
             autofocus: !showWeight,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: c.inkPrimary),
             decoration: InputDecoration(
               labelText: isTimed ? 'Duration (seconds)' : 'Reps',
-              labelStyle: const TextStyle(color: Colors.white54),
+              labelStyle: TextStyle(color: c.inkMuted),
             ),
           ),
           const SizedBox(height: 24),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/next_wod_result.dart';
 import '../../../providers/next_workout_provider.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/liquid_glass_container.dart';
 import '../../../widgets/glass_route.dart';
 import '../../log/active_session_screen.dart';
@@ -136,11 +137,8 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     final lastDone = _lastDoneLabel(widget.result.lastSessionDate);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    const emerald = Color(0xFF34D399);
-    const sky = Color(0xFF0EA5E9);
 
     return Container(
       decoration: BoxDecoration(
@@ -148,21 +146,29 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: isDark
+          colors: c.isDark
               ? [
-                  Colors.white.withValues(alpha: 0.06),
-                  sky.withValues(alpha: 0.14),
+                  c.cardFill,
+                  Color.alphaBlend(
+                      c.accent.withValues(alpha: 0.16), c.cardFill),
                 ]
               : [
-                  Colors.white.withValues(alpha: 0.90),
-                  sky.withValues(alpha: 0.10),
+                  c.elevatedBg,
+                  Color.alphaBlend(
+                      c.accent.withValues(alpha: 0.10), c.elevatedBg),
                 ],
         ),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.11)
-              : Colors.black.withValues(alpha: 0.08),
+          color: c.accentBorder,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: c.cardShadow,
+            blurRadius: c.isDark ? 18 : 16,
+            spreadRadius: -2,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       child: Column(
@@ -175,10 +181,10 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: emerald.withValues(alpha: 0.12),
+                  color: c.successBg,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: emerald.withValues(alpha: 0.25),
+                    color: c.successBorder,
                   ),
                 ),
                 child: Row(
@@ -189,10 +195,10 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                       height: 6,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: emerald,
+                        color: c.successFg,
                         boxShadow: [
                           BoxShadow(
-                            color: emerald.withValues(alpha: 0.85),
+                            color: c.successFg.withValues(alpha: 0.75),
                             blurRadius: 6,
                           ),
                         ],
@@ -205,9 +211,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: isDark
-                            ? const Color(0xFF86EFAC)
-                            : const Color(0xFF047857),
+                        color: c.successFg,
                       ),
                     ),
                   ],
@@ -221,14 +225,10 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.07)
-                        : Colors.black.withValues(alpha: 0.05),
+                    color: c.subtleFill,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.10)
-                          : Colors.black.withValues(alpha: 0.08),
+                      color: c.subtleBorder,
                     ),
                   ),
                   child: Row(
@@ -237,7 +237,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                       Icon(
                         Icons.swap_vert_rounded,
                         size: 14,
-                        color: cs.onSurface.withValues(alpha: 0.70),
+                        color: c.inkSecondary,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -245,7 +245,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.70),
+                          color: c.inkSecondary,
                         ),
                       ),
                     ],
@@ -263,6 +263,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
               style: Theme.of(context).textTheme.titleLarge!.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
+                    color: c.inkPrimary,
                   ),
             ),
             if (lastDone.isNotEmpty) ...[
@@ -271,7 +272,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                 lastDone,
                 style: TextStyle(
                   fontSize: 12,
-                  color: cs.onSurface.withValues(alpha: 0.56),
+                  color: c.inkMuted,
                 ),
               ),
             ],
@@ -296,7 +297,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                   onPressed: _onCancel,
                   icon: Icons.close_rounded,
                   tooltip: 'Discard',
-                  color: cs.error,
+                  color: c.dangerFg,
                 ),
               ],
             ),
@@ -314,6 +315,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
                               height: 1.15,
+                              color: c.inkPrimary,
                             ),
                       ),
                       if (lastDone.isNotEmpty) ...[
@@ -322,7 +324,7 @@ class _NextWodContentState extends ConsumerState<_NextWodContent> {
                           lastDone,
                           style: TextStyle(
                             fontSize: 12,
-                            color: cs.onSurface.withValues(alpha: 0.56),
+                            color: c.inkMuted,
                           ),
                         ),
                       ],
@@ -358,18 +360,19 @@ class _PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       height: 48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF34D399), Color(0xFF0EA5E9)],
+          colors: [c.accent, c.accentSecondary],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF34D399).withValues(alpha: 0.25),
+            color: c.accent.withValues(alpha: 0.28),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -383,14 +386,14 @@ class _PillButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 20, color: const Color(0xFF06131A)),
+              Icon(icon, size: 20, color: c.onAccent),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: GoogleFonts.spaceGrotesk(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF06131A),
+                  color: c.onAccent,
                 ),
               ),
             ],
@@ -412,18 +415,19 @@ class _SideLaunchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       height: 48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF34D399), Color(0xFF0EA5E9)],
+          colors: [c.accent, c.accentSecondary],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF34D399).withValues(alpha: 0.25),
+            color: c.accent.withValues(alpha: 0.28),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -444,14 +448,14 @@ class _SideLaunchButton extends StatelessWidget {
                   style: GoogleFonts.spaceGrotesk(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF06131A),
+                    color: c.onAccent,
                   ),
                 ),
                 const SizedBox(width: 7),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_rounded,
                   size: 16,
-                  color: Color(0xFF06131A),
+                  color: c.onAccent,
                 ),
               ],
             ),
@@ -477,8 +481,8 @@ class _IconPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final effectiveColor = color ?? cs.onSurface;
+    final c = context.colors;
+    final effectiveColor = color ?? c.inkSecondary;
     return Tooltip(
       message: tooltip,
       child: OutlinedButton(

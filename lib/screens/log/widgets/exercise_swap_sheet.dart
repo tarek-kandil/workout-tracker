@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../database/app_database.dart';
 import '../../../models/exercise_tracking_mode.dart';
 import '../../../providers/database_provider.dart';
+import '../../../theme/app_theme.dart';
 
 class ExerciseSwapSheet extends ConsumerStatefulWidget {
   final int exerciseId;
@@ -48,7 +49,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = context.colors;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.55,
@@ -57,7 +58,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
       expand: false,
       builder: (ctx, scroll) => Container(
         decoration: BoxDecoration(
-          color: scheme.surface,
+          color: c.modalBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SafeArea(
@@ -72,7 +73,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
                     width: 36,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: c.inkSubtle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -88,7 +89,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
                 Text(
                   'Similar movements for ${widget.exerciseName}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.55),
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -107,9 +108,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
                                   child: Text(
                                     'No variations saved yet.',
                                     style: TextStyle(
-                                      color: scheme.onSurface.withValues(
-                                        alpha: 0.45,
-                                      ),
+                                      color: c.inkMuted,
                                     ),
                                   ),
                                 ),
@@ -132,7 +131,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
                               contentPadding: EdgeInsets.zero,
                               leading: Icon(
                                 Icons.search_rounded,
-                                color: scheme.primary,
+                                color: c.accentInk,
                               ),
                               title: const Text(
                                 'Other exercise…',

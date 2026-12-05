@@ -15,6 +15,7 @@ import '../../widgets/glass_route.dart';
 import '../../widgets/liquid_glass_container.dart';
 import 'weight_goal_setup_screen.dart';
 import 'widgets/weigh_in_sheet.dart';
+import '../../theme/app_theme.dart';
 
 /// Weight Hub (User Story 1 & 3): hero plan card, trend chart with
 /// actual-vs-projected lines, and a history log — or an empty state
@@ -66,6 +67,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -73,7 +75,7 @@ class _EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.flag_outlined,
-                size: 56, color: Colors.white.withValues(alpha: 0.3)),
+                size: 56, color: c.inkSubtle),
             const SizedBox(height: 16),
             const Text('Set a weight goal',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -82,7 +84,7 @@ class _EmptyState extends StatelessWidget {
               'Get a personalized calorie target, macro split and a coach '
               'that keeps you on track.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
+              style: TextStyle(color: c.inkMuted),
             ),
             const SizedBox(height: 20),
             FilledButton(onPressed: onSetGoal, child: const Text('Set goal')),
@@ -125,6 +127,7 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final style = WeightGoalStatusStyle.of(progress.verdict);
     final fraction = (progress.progressFraction ?? 0).clamp(0.0, 1.0);
     final weeksLeft = progress.weeksRemaining;
@@ -153,7 +156,7 @@ class _HeroCard extends StatelessWidget {
                           : 'Goal: ${plan.targetWeightKg.toStringAsFixed(1)} kg '
                               'by ${DateFormat('d MMM').format(plan.targetDate)}',
                       style:
-                          TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                          TextStyle(color: c.inkMuted),
                     ),
                   ],
                 ),
@@ -168,7 +171,7 @@ class _HeroCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: fraction,
                 minHeight: 8,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                backgroundColor: c.subtleFillStrong,
                 valueColor: AlwaysStoppedAnimation(style.color),
               ),
             ),
@@ -179,7 +182,7 @@ class _HeroCard extends StatelessWidget {
                       '${(plan.targetWeightKg - (latest?.weightKg ?? plan.startWeightKg)).abs().toStringAsFixed(1)} kg to go'
                   : 'Log a weigh-in to see your progress',
               style: TextStyle(
-                  fontSize: 12, color: Colors.white.withValues(alpha: 0.5)),
+                  fontSize: 12, color: c.inkMuted),
             ),
             const SizedBox(height: 10),
           ],
@@ -223,17 +226,18 @@ class _TrendChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final points = progress.chartPoints;
     if (points.length < 2) {
       return LiquidGlassContainer(
         borderRadius: 24,
         enableBlur: false,
-        tintColor: const Color(0x26FFFFFF),
+        tintColor: c.subtleFillStrong,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Text(
             'Log a couple more weigh-ins to see your trend chart.',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+            style: TextStyle(color: c.inkMuted),
           ),
         ),
       );
@@ -286,19 +290,19 @@ class _TrendChartCard extends StatelessWidget {
     return LiquidGlassContainer(
       borderRadius: 24,
       enableBlur: false,
-      tintColor: const Color(0x26FFFFFF),
+      tintColor: c.subtleFillStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.show_chart, color: Colors.white.withValues(alpha: 0.7)),
+              Icon(Icons.show_chart, color: c.inkSecondary),
               const SizedBox(width: 8),
               const Text('Trend', style: TextStyle(fontWeight: FontWeight.w700)),
               const Spacer(),
-              _legendDot(const Color(0xFF38BDF8), 'Actual'),
+              _legendDot(context, c.accentInk, 'Actual'),
               const SizedBox(width: 10),
-              _legendDot(const Color(0xFF818CF8), 'Projected'),
+              _legendDot(context, c.accentSecondary, 'Projected'),
             ],
           ),
           const SizedBox(height: 16),
@@ -314,7 +318,7 @@ class _TrendChartCard extends StatelessWidget {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (value) => FlLine(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: c.subtleFillStrong,
                     strokeWidth: 1,
                   ),
                 ),
@@ -360,7 +364,7 @@ class _TrendChartCard extends StatelessWidget {
                   LineChartBarData(
                     spots: projectedSpots,
                     isCurved: false,
-                    color: const Color(0xFF818CF8),
+                    color: c.accentSecondary,
                     barWidth: 2,
                     dashArray: [6, 4],
                     dotData: const FlDotData(show: false),
@@ -368,7 +372,7 @@ class _TrendChartCard extends StatelessWidget {
                   LineChartBarData(
                     spots: actualSpots,
                     isCurved: true,
-                    color: const Color(0xFF38BDF8),
+                    color: c.accentInk,
                     barWidth: 2.5,
                     dotData: FlDotData(
                       show: true,
@@ -376,7 +380,7 @@ class _TrendChartCard extends StatelessWidget {
                         final isLast = index == actualSpots.length - 1;
                         return FlDotCirclePainter(
                           radius: isLast ? 4.5 : 2.5,
-                          color: isLast ? style.color : const Color(0xFF38BDF8),
+                          color: isLast ? style.color : c.accentInk,
                           strokeWidth: 0,
                         );
                       },
@@ -391,7 +395,8 @@ class _TrendChartCard extends StatelessWidget {
     );
   }
 
-  Widget _legendDot(Color color, String label) {
+  Widget _legendDot(BuildContext context, Color color, String label) {
+    final c = context.colors;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -401,7 +406,7 @@ class _TrendChartCard extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.5))),
+        Text(label, style: TextStyle(fontSize: 10, color: c.inkMuted)),
       ],
     );
   }
@@ -413,10 +418,11 @@ class _HistorySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     if (entries.isEmpty) {
       return GlassCard(
         child: Text('No weigh-ins logged yet.',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
+            style: TextStyle(color: c.inkMuted)),
       );
     }
 
@@ -452,14 +458,15 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final delta = previous != null ? entry.weightKg - previous!.weightKg : null;
     final deltaColor = delta == null
-        ? Colors.white54
+        ? c.inkMuted
         : delta < -0.001
-            ? const Color(0xFF38BDF8)
+            ? c.accentInk
             : delta > 0.001
-                ? const Color(0xFFFF9F0A)
-                : Colors.white54;
+                ? c.warningFg
+                : c.inkMuted;
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -483,7 +490,7 @@ class _HistoryRow extends StatelessWidget {
             ),
           IconButton(
             icon: const Icon(Icons.delete_outline, size: 18),
-            color: Colors.white.withValues(alpha: 0.4),
+            color: c.inkMuted,
             onPressed: onDelete,
           ),
         ],

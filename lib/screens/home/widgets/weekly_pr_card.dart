@@ -1,5 +1,6 @@
 // lib/screens/home/widgets/weekly_pr_card.dart
 
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/home_providers.dart';
@@ -10,19 +11,16 @@ class WeeklyPRCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final async = ref.watch(weeklyPRsProvider);
     return async.when(
       loading: () => const SizedBox.shrink(),
       error: (_, _) => const SizedBox.shrink(),
       data: (prs) {
         if (prs.isEmpty) return const SizedBox.shrink();
-        final isDark = Theme.of(context).brightness == Brightness.dark;
         return LiquidGlassContainer(
           borderRadius: 18,
           blurSigma: 10,
-          tintColor: isDark
-              ? Colors.white.withValues(alpha: 0.07)
-              : Colors.white.withValues(alpha: 0.80),
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,17 +30,17 @@ class WeeklyPRCard extends ConsumerWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF9F0A).withValues(alpha: 0.15),
+                  color: c.warningFg.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                      color: const Color(0xFFFF9F0A).withValues(alpha: 0.30)),
+                      color: c.warningFg.withValues(alpha: 0.30)),
                 ),
                 child: Text(
                   '🏆 ${prs.length} PR${prs.length == 1 ? '' : 's'} this week',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFFF9F0A),
+                    color: c.warningFg,
                   ),
                 ),
               ),
@@ -58,9 +56,9 @@ class WeeklyPRCard extends ConsumerWidget {
                         Container(
                           width: 6,
                           height: 6,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFFFF9F0A),
+                            color: c.warningFg,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -75,7 +73,7 @@ class WeeklyPRCard extends ConsumerWidget {
                           '${pr.weightKg.truncateToDouble() == pr.weightKg ? pr.weightKg.toInt() : pr.weightKg} kg × ${pr.reps}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.45),
+                            color: c.inkMuted,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -83,16 +81,16 @@ class WeeklyPRCard extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF9F0A)
+                            color: c.warningFg
                                 .withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
+                          child: Text(
                             'PR',
                             style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFFFF9F0A),
+                              color: c.warningFg,
                             ),
                           ),
                         ),
@@ -102,7 +100,7 @@ class WeeklyPRCard extends ConsumerWidget {
                       Container(
                         height: 1,
                         margin: const EdgeInsets.symmetric(vertical: 7),
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: c.subtleFill,
                       ),
                   ],
                 );

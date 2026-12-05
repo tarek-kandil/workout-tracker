@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Text with a subtle gradient fill using BlendMode.srcIn.
-/// srcIn clips the gradient to the text's alpha channel — no background
-/// interaction, so contrast is always predictable and readable.
+/// Defaults to semantic primary ink so titles stay crisp on both Light and Dark surfaces.
 class VibrantText extends StatelessWidget {
   final String text;
   final TextStyle style;
-  final List<Color> gradientColors;
+  final List<Color>? gradientColors;
   final AlignmentGeometry begin;
   final AlignmentGeometry end;
   final TextAlign? textAlign;
@@ -15,8 +15,7 @@ class VibrantText extends StatelessWidget {
     this.text, {
     super.key,
     required this.style,
-    // Default: off-white — high contrast on any dark glass surface
-    this.gradientColors = const [Color(0xF2F8FAFC), Color(0xCCF8FAFC)],
+    this.gradientColors,
     this.begin = Alignment.topLeft,
     this.end = Alignment.bottomRight,
     this.textAlign,
@@ -24,12 +23,14 @@ class VibrantText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = context.colors.inkPrimary;
+    final colors = gradientColors ?? [ink, ink.withValues(alpha: 0.85)];
     return ShaderMask(
-      blendMode: BlendMode.srcIn, // gradient fills the text glyph shape only
+      blendMode: BlendMode.srcIn,
       shaderCallback: (bounds) => LinearGradient(
         begin: begin,
         end: end,
-        colors: gradientColors,
+        colors: colors,
       ).createShader(bounds),
       child: Text(
         text,

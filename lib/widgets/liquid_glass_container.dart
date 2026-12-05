@@ -1,7 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
-/// A frosted-glass card container.
+/// A frosted-glass / elevated stone card container.
 ///
 /// Uses ClipRRect (not ClipPath) so BackdropFilter sits inside a Positioned.fill
 /// inside the Stack — this avoids the !semantics.parentDataDirty assertion that
@@ -10,7 +11,7 @@ import 'package:flutter/material.dart';
 class LiquidGlassContainer extends StatelessWidget {
   final Widget child;
   final double borderRadius;
-  final Color tintColor;
+  final Color? tintColor;
   final double blurSigma;
   final bool enableBlur;
   final EdgeInsets padding;
@@ -19,7 +20,7 @@ class LiquidGlassContainer extends StatelessWidget {
     super.key,
     required this.child,
     this.borderRadius = 28.0,
-    this.tintColor = const Color(0x26000000),
+    this.tintColor,
     this.blurSigma = 18.0,
     this.enableBlur = true,
     this.padding = const EdgeInsets.all(16),
@@ -27,17 +28,19 @@ class LiquidGlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Shadow drawn outside the clip so it bleeds past the card edges
+    final c = context.colors;
+    final effectiveTint = tintColor ?? c.cardFill;
+
     return RepaintBoundary(
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(borderRadius),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x1A000000), // pure black 10%
-              blurRadius: 12,
+              color: c.cardShadow,
+              blurRadius: c.isDark ? 18 : 16,
               spreadRadius: -2,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -45,21 +48,17 @@ class LiquidGlassContainer extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           child: Stack(
             children: [
-              // ── 1. Blur — Positioned.fill avoids SizedBox.expand() sizing
-              //    issues inside SliverList that trigger the parentDataDirty assert
-              if (enableBlur)
+              if (enableBlur && c.isDark)
                 Positioned.fill(
                   child: BackdropFilter(
                     filter: ImageFilter.blur(
-                        sigmaX: blurSigma, sigmaY: blurSigma),
+                      sigmaX: blurSigma,
+                      sigmaY: blurSigma,
+                    ),
                     child: const SizedBox.shrink(),
                   ),
                 ),
-
-              // ── 2. Tint overlay
-              Positioned.fill(child: ColoredBox(color: tintColor)),
-
-              // ── 3. Rim-light + content (sizes the Stack)
+              Positioned.fill(child: ColoredBox(color: effectiveTint)),
               _RimLight(
                 borderRadius: borderRadius,
                 child: Padding(padding: padding, child: child),
@@ -72,8 +71,6 @@ class LiquidGlassContainer extends StatelessWidget {
   }
 }
 
-// ─── Rim-light: gradient border via 0.8px nested padding ──────────────────────
-
 class _RimLight extends StatelessWidget {
   final double borderRadius;
   final Widget child;
@@ -82,8 +79,18 @@ class _RimLight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rimColor =
-        Theme.of(context).colorScheme.secondary.withValues(alpha: 0.12);
+    final c = context.colors;
+    if (!c.isDark) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: c.cardBorder, width: 1.0),
+        ),
+        child: child,
+      );
+    }
+
+    final rimColor = c.accentSecondary.withValues(alpha: 0.16);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -91,13 +98,13 @@ class _RimLight extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             rimColor,
-            Colors.white.withValues(alpha: 0.03),
+            c.cardBorder,
           ],
         ),
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(0.8),
+        padding: const EdgeInsets.all(0.9),
         child: child,
       ),
     );

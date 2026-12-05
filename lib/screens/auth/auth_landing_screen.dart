@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../providers/auth_providers.dart';
 import '../../services/supabase_config.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/glass_background.dart';
 import '../../widgets/liquid_glass_container.dart';
 
@@ -165,8 +166,7 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
       });
     }
 
-    final accent = Theme.of(context).colorScheme.primary;
-    const skyAccent = Color(0xFF38BDF8);
+    final c = context.colors;
 
     return Scaffold(
       body: Stack(
@@ -193,7 +193,10 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                             alignment: Alignment.centerLeft,
                             child: IconButton(
                               onPressed: () => Navigator.of(context).maybePop(),
-                              icon: const Icon(Icons.close_rounded),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: c.inkPrimary,
+                              ),
                               tooltip: 'Close',
                             ),
                           )
@@ -212,24 +215,28 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    accent.withValues(alpha: 0.30),
-                                    skyAccent.withValues(alpha: 0.16),
+                                    c.accent.withValues(
+                                      alpha: c.isDark ? 0.30 : 0.18,
+                                    ),
+                                    c.accentSecondary.withValues(
+                                      alpha: c.isDark ? 0.16 : 0.10,
+                                    ),
                                   ],
                                 ),
-                                border: Border.all(
-                                  color: skyAccent.withValues(alpha: 0.35),
-                                ),
+                                border: Border.all(color: c.accentBorder),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: accent.withValues(alpha: 0.28),
+                                    color: c.accent.withValues(
+                                      alpha: c.isDark ? 0.28 : 0.16,
+                                    ),
                                     blurRadius: 24,
                                     offset: const Offset(0, 8),
                                   ),
                                 ],
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.fitness_center_rounded,
-                                color: skyAccent,
+                                color: c.accentInk,
                                 size: 28,
                               ),
                             ),
@@ -244,14 +251,14 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                       letterSpacing: -0.4,
                                       fontSize: 26,
                                     ),
-                                children: const [
+                                children: [
                                   TextSpan(
                                     text: 'Strength',
-                                    style: TextStyle(color: Colors.white),
+                                    style: TextStyle(color: c.inkPrimary),
                                   ),
                                   TextSpan(
                                     text: 'Maxxing',
-                                    style: TextStyle(color: skyAccent),
+                                    style: TextStyle(color: c.accentInk),
                                   ),
                                 ],
                               ),
@@ -274,12 +281,9 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(4),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.32),
+                                      color: c.subtleFill,
                                       borderRadius: BorderRadius.circular(13),
-                                      border: Border.all(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.06),
-                                      ),
+                                      border: Border.all(color: c.subtleBorder),
                                     ),
                                     child: Row(
                                       children: [
@@ -314,8 +318,7 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.78),
+                                      color: c.inkSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -325,11 +328,11 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                     textInputAction: TextInputAction.next,
                                     autofillHints: const [AutofillHints.email],
                                     autocorrect: false,
+                                    style: TextStyle(color: c.inkPrimary),
                                     decoration: InputDecoration(
                                       hintText: 'you@example.com',
                                       hintStyle: TextStyle(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.3),
+                                        color: c.inkSubtle,
                                         fontSize: 14,
                                       ),
                                       isDense: true,
@@ -339,19 +342,26 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                         vertical: 13,
                                       ),
                                       filled: true,
-                                      fillColor: const Color(0xB80F172A),
+                                      fillColor: c.isDark
+                                          ? c.modalBg.withValues(alpha: 0.72)
+                                          : c.elevatedBg,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(13),
                                         borderSide: BorderSide(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.12),
+                                          color: c.cardBorder,
                                         ),
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(13),
                                         borderSide: BorderSide(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.12),
+                                          color: c.cardBorder,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(13),
+                                        borderSide: BorderSide(
+                                          color: c.accent,
+                                          width: 1.5,
                                         ),
                                       ),
                                     ),
@@ -368,19 +378,18 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.white
-                                              .withValues(alpha: 0.78),
+                                          color: c.inkSecondary,
                                         ),
                                       ),
                                       if (!_isSignUp)
                                         GestureDetector(
                                           onTap: _openForgotPasswordSheet,
-                                          child: const Text(
+                                          child: Text(
                                             'Forgot password?',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                              color: skyAccent,
+                                              color: c.accentInk,
                                             ),
                                           ),
                                         ),
@@ -397,11 +406,11 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                           : AutofillHints.password,
                                     ],
                                     onSubmitted: (_) => _submitEmail(),
+                                    style: TextStyle(color: c.inkPrimary),
                                     decoration: InputDecoration(
                                       hintText: 'At least 6 characters',
                                       hintStyle: TextStyle(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.3),
+                                        color: c.inkSubtle,
                                         fontSize: 14,
                                       ),
                                       isDense: true,
@@ -411,7 +420,9 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                         vertical: 13,
                                       ),
                                       filled: true,
-                                      fillColor: const Color(0xB80F172A),
+                                      fillColor: c.isDark
+                                          ? c.modalBg.withValues(alpha: 0.72)
+                                          : c.elevatedBg,
                                       suffixIconConstraints:
                                           const BoxConstraints(minWidth: 56),
                                       suffixIcon: TextButton(
@@ -431,23 +442,27 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.6),
+                                            color: c.inkMuted,
                                           ),
                                         ),
                                       ),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(13),
                                         borderSide: BorderSide(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.12),
+                                          color: c.cardBorder,
                                         ),
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(13),
                                         borderSide: BorderSide(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.12),
+                                          color: c.cardBorder,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(13),
+                                        borderSide: BorderSide(
+                                          color: c.accent,
+                                          width: 1.5,
                                         ),
                                       ),
                                     ),
@@ -461,19 +476,17 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                         vertical: 9,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.redAccent
-                                            .withValues(alpha: 0.12),
+                                        color: c.dangerBg,
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
-                                          color: Colors.redAccent
-                                              .withValues(alpha: 0.35),
+                                          color: c.dangerBorder,
                                         ),
                                       ),
                                       child: Text(
                                         _errorText!,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
-                                          color: Color(0xFFFCA5A5),
+                                          color: c.dangerFg,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -487,6 +500,8 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                     onPressed:
                                         _submitting ? null : _submitEmail,
                                     style: FilledButton.styleFrom(
+                                      backgroundColor: c.accent,
+                                      foregroundColor: c.onAccent,
                                       minimumSize: const Size.fromHeight(48),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(13),
@@ -517,10 +532,7 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Divider(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.10),
-                                        ),
+                                        child: Divider(color: c.divider),
                                       ),
                                       Padding(
                                         padding: const EdgeInsets.symmetric(
@@ -530,17 +542,13 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                           'or',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.45),
+                                            color: c.inkMuted,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
                                       Expanded(
-                                        child: Divider(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.10),
-                                        ),
+                                        child: Divider(color: c.divider),
                                       ),
                                     ],
                                   ),
@@ -554,29 +562,25 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 14,
                                       ),
-                                      backgroundColor:
-                                          Colors.white.withValues(alpha: 0.05),
-                                      side: BorderSide(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.16),
-                                      ),
+                                      backgroundColor: c.subtleFill,
+                                      side: BorderSide(color: c.cardBorder),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(13),
                                       ),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        _GoogleGLogo(size: 18),
-                                        SizedBox(width: 10),
+                                        const _GoogleGLogo(size: 18),
+                                        const SizedBox(width: 10),
                                         Flexible(
                                           child: Text(
                                             'Continue with Google',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
-                                              color: Colors.white,
+                                              color: c.inkPrimary,
                                               fontWeight: FontWeight.w700,
                                               fontSize: 14,
                                             ),
@@ -604,7 +608,7 @@ class _AuthLandingScreenState extends ConsumerState<AuthLandingScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.55),
+                                color: c.inkMuted,
                               ),
                             ),
                           )
@@ -636,7 +640,7 @@ class _ModeTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -644,11 +648,16 @@ class _ModeTabButton extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color:
-              selected ? accent.withValues(alpha: 0.30) : Colors.transparent,
+          color: selected ? c.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          border: selected
-              ? Border.all(color: accent.withValues(alpha: 0.55))
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: c.accent.withValues(alpha: c.isDark ? 0.28 : 0.18),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
               : null,
         ),
         child: Text(
@@ -657,8 +666,7 @@ class _ModeTabButton extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            color:
-                selected ? Colors.white : Colors.white.withValues(alpha: 0.5),
+            color: selected ? c.onAccent : c.inkMuted,
           ),
         ),
       ),
@@ -823,15 +831,16 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
+          color: c.modalBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          border: Border.all(color: c.cardBorder),
         ),
         child: SafeArea(
           top: false,
@@ -844,7 +853,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: c.inkSubtle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -855,9 +864,10 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                 children: [
                   Text(
                     _codeSent ? 'New Password' : 'Reset Password',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
+                      color: c.inkPrimary,
                     ),
                   ),
                   TextButton(
@@ -871,6 +881,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                 TextField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
+                  style: TextStyle(color: c.inkPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Email',
                   ),
@@ -879,8 +890,8 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   const SizedBox(height: 10),
                   Text(
                     _error!,
-                    style: const TextStyle(
-                      color: Color(0xFFFCA5A5),
+                    style: TextStyle(
+                      color: c.dangerFg,
                       fontSize: 12,
                     ),
                   ),
@@ -888,6 +899,10 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _loading ? null : _sendCode,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.accent,
+                    foregroundColor: c.onAccent,
+                  ),
                   child: Text(_loading ? 'Sending…' : 'Send Reset Code'),
                 ),
               ] else ...[
@@ -895,10 +910,11 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   controller: _codeCtrl,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     letterSpacing: 4,
                     fontWeight: FontWeight.w700,
+                    color: c.inkPrimary,
                   ),
                   decoration: const InputDecoration(
                     labelText: '6-Digit Code from Email',
@@ -908,6 +924,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                 TextField(
                   controller: _newPwdCtrl,
                   obscureText: true,
+                  style: TextStyle(color: c.inkPrimary),
                   decoration: const InputDecoration(
                     labelText: 'New Password',
                   ),
@@ -916,8 +933,8 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   const SizedBox(height: 10),
                   Text(
                     _error!,
-                    style: const TextStyle(
-                      color: Color(0xFFFCA5A5),
+                    style: TextStyle(
+                      color: c.dangerFg,
                       fontSize: 12,
                     ),
                   ),
@@ -925,6 +942,10 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _loading ? null : _verifyAndReset,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.accent,
+                    foregroundColor: c.onAccent,
+                  ),
                   child: Text(_loading ? 'Updating…' : 'Update Password'),
                 ),
               ],
@@ -988,15 +1009,16 @@ class _VerifySignupOtpSheetState extends State<_VerifySignupOtpSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
+          color: c.modalBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          border: Border.all(color: c.cardBorder),
         ),
         child: SafeArea(
           top: false,
@@ -1004,16 +1026,20 @@ class _VerifySignupOtpSheetState extends State<_VerifySignupOtpSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Confirm Your Email',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: c.inkPrimary,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 'We sent a confirmation email to ${widget.email}. Enter the 6-digit code (or tap the link in your inbox).',
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: Colors.white.withValues(alpha: 0.65),
+                  color: c.inkSecondary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -1021,10 +1047,11 @@ class _VerifySignupOtpSheetState extends State<_VerifySignupOtpSheet> {
                 controller: _codeCtrl,
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   letterSpacing: 4,
                   fontWeight: FontWeight.w700,
+                  color: c.inkPrimary,
                 ),
                 decoration: const InputDecoration(labelText: '6-Digit Code'),
               ),
@@ -1032,8 +1059,8 @@ class _VerifySignupOtpSheetState extends State<_VerifySignupOtpSheet> {
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(
-                    color: Color(0xFFFCA5A5),
+                  style: TextStyle(
+                    color: c.dangerFg,
                     fontSize: 12,
                   ),
                 ),
@@ -1041,6 +1068,10 @@ class _VerifySignupOtpSheetState extends State<_VerifySignupOtpSheet> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _loading ? null : _verify,
+                style: FilledButton.styleFrom(
+                  backgroundColor: c.accent,
+                  foregroundColor: c.onAccent,
+                ),
                 child: Text(_loading ? 'Verifying…' : 'Verify & Sign In'),
               ),
             ],
@@ -1063,17 +1094,17 @@ Future<void> showChangePasswordSheet(BuildContext context) async {
       String? err;
       return StatefulBuilder(
         builder: (ctx, setSheetState) {
+          final c = ctx.colors;
           final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
           return Padding(
             padding: EdgeInsets.only(bottom: bottomInset),
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: c.modalBg,
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(28)),
-                border:
-                    Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                border: Border.all(color: c.cardBorder),
               ),
               child: SafeArea(
                 top: false,
@@ -1081,15 +1112,19 @@ Future<void> showChangePasswordSheet(BuildContext context) async {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    Text(
                       'Change Password',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: c.inkPrimary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: ctrl,
                       obscureText: true,
+                      style: TextStyle(color: c.inkPrimary),
                       decoration: const InputDecoration(
                         labelText: 'New Password (min 6 characters)',
                       ),
@@ -1098,14 +1133,18 @@ Future<void> showChangePasswordSheet(BuildContext context) async {
                       const SizedBox(height: 8),
                       Text(
                         err!,
-                        style: const TextStyle(
-                          color: Color(0xFFFCA5A5),
+                        style: TextStyle(
+                          color: c.dangerFg,
                           fontSize: 12,
                         ),
                       ),
                     ],
                     const SizedBox(height: 16),
                     FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: c.accent,
+                        foregroundColor: c.onAccent,
+                      ),
                       onPressed: saving
                           ? null
                           : () async {

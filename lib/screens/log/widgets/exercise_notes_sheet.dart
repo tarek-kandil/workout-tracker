@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../database/app_database.dart';
 import '../../../providers/database_provider.dart';
+import '../../../theme/app_theme.dart';
 
 class ExerciseNotesSheet extends ConsumerStatefulWidget {
   final int exerciseId;
@@ -89,7 +90,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = context.colors;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.72,
@@ -98,7 +99,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
       expand: false,
       builder: (ctx, scroll) => Container(
         decoration: BoxDecoration(
-          color: scheme.surface,
+          color: c.modalBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SafeArea(
@@ -118,7 +119,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                     width: 36,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: c.inkSubtle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -134,7 +135,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                 Text(
                   widget.exerciseName,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.55),
+                    color: c.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -146,7 +147,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                   decoration: InputDecoration(
                     hintText: 'Add a note for next time...',
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.07),
+                    fillColor: c.subtleFillStrong,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -185,7 +186,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                           child: Text(
                             'No notes yet.',
                             style: TextStyle(
-                              color: scheme.onSurface.withValues(alpha: 0.45),
+                              color: c.inkMuted,
                             ),
                           ),
                         )
@@ -199,10 +200,10 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                             return Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: c.subtleFill,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.08),
+                                  color: c.subtleBorder,
                                 ),
                               ),
                               child: Column(
@@ -218,7 +219,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
-                                            color: scheme.primary,
+                                            color: c.accentInk,
                                           ),
                                         ),
                                       ),
@@ -230,8 +231,7 @@ class _ExerciseNotesSheetState extends ConsumerState<ExerciseNotesSheet> {
                                           child: Icon(
                                             Icons.delete_outline,
                                             size: 18,
-                                            color: scheme.onSurface
-                                                .withValues(alpha: 0.5),
+                                            color: c.inkMuted,
                                           ),
                                         ),
                                       ),

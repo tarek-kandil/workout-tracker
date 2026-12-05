@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,11 +62,7 @@ class _FlashWorkoutHomeCardState extends ConsumerState<FlashWorkoutHomeCard> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tint = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.white.withValues(alpha: 0.80);
+    final c = context.colors;
 
     final days =
         ref.watch(flashWorkoutLast7DaysProvider(widget.wod.id)).valueOrNull ??
@@ -76,8 +73,8 @@ class _FlashWorkoutHomeCardState extends ConsumerState<FlashWorkoutHomeCard> {
     final exerciseCount = result?.allExercises.length ?? 0;
 
     final accentColor = _hasProgress
-        ? Colors.amber
-        : (isDoneToday ? Colors.green : const Color(0xFF38BDF8));
+        ? c.warningFg
+        : (isDoneToday ? c.successFg : c.accentInk);
 
     final metaParts = <String>[
       if (exerciseCount > 0)
@@ -97,7 +94,6 @@ class _FlashWorkoutHomeCardState extends ConsumerState<FlashWorkoutHomeCard> {
     return LiquidGlassContainer(
       borderRadius: 22,
       blurSigma: 10,
-      tintColor: tint,
       padding: EdgeInsets.zero,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -132,15 +128,14 @@ class _FlashWorkoutHomeCardState extends ConsumerState<FlashWorkoutHomeCard> {
                       widget.wod.name,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: cs.onSurface
-                                .withValues(alpha: isDoneToday ? 0.65 : 0.92),
+                            color: isDoneToday ? c.inkSecondary : c.inkPrimary,
                           ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       metaParts.join('  ·  '),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: cs.onSurface.withValues(alpha: 0.4),
+                            color: c.inkMuted,
                           ),
                     ),
                     const SizedBox(height: 8),
@@ -196,7 +191,7 @@ class _FlashSevenDayDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = context.colors;
     final todayWeekday = DateTime.now().weekday;
     final labels = List.generate(
       7,
@@ -218,7 +213,7 @@ class _FlashSevenDayDots extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: done
                       ? accentColor
-                      : cs.onSurface.withValues(alpha: 0.12),
+                      : c.subtleFillStrong,
                 ),
               ),
               const SizedBox(height: 3),
@@ -227,7 +222,7 @@ class _FlashSevenDayDots extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 8,
                   fontWeight: FontWeight.w600,
-                  color: cs.onSurface.withValues(alpha: 0.3),
+                  color: c.inkSubtle,
                 ),
               ),
             ],

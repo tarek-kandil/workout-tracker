@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../database/app_database.dart';
@@ -15,12 +16,12 @@ class SupplementsHomeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final completions = ref.watch(todayCompletionsProvider).valueOrNull ?? {};
     final takenCount = tasks.where((t) => completions.contains(t.id)).length;
     final total = tasks.length;
     final allDone = total > 0 && takenCount == total;
     final progress = total == 0 ? 0.0 : takenCount / total;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +32,7 @@ class SupplementsHomeCard extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: c.subtleFillStrong,
               ),
             ),
           ),
@@ -53,12 +54,12 @@ class SupplementsHomeCard extends ConsumerWidget {
                 onTap: () => Navigator.of(context).push(
                   glassRoute(const DailyTasksScreen()),
                 ),
-                child: const Text(
+                child: Text(
                   'Manage',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF38BDF8),
+                    color: c.accentInk,
                   ),
                 ),
               ),
@@ -71,9 +72,6 @@ class SupplementsHomeCard extends ConsumerWidget {
         LiquidGlassContainer(
           borderRadius: 20,
           blurSigma: 10,
-          tintColor: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.white.withValues(alpha: 0.80),
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,18 +82,18 @@ class SupplementsHomeCard extends ConsumerWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF34D399).withValues(alpha: 0.14),
+                      color: c.successFg.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(99),
                       border: Border.all(
-                        color: const Color(0xFF34D399).withValues(alpha: 0.35),
+                        color: c.successFg.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Text(
                       '$takenCount / $total taken',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF34D399),
+                        color: c.successFg,
                       ),
                     ),
                   ),
@@ -116,19 +114,19 @@ class SupplementsHomeCard extends ConsumerWidget {
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color:
-                              const Color(0xFF38BDF8).withValues(alpha: 0.14),
+                              c.accentInk.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(99),
                           border: Border.all(
                             color:
-                                const Color(0xFF38BDF8).withValues(alpha: 0.35),
+                                c.accentInk.withValues(alpha: 0.35),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           '✓ Take All',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF38BDF8),
+                            color: c.accentInk,
                           ),
                         ),
                       ),
@@ -141,9 +139,9 @@ class SupplementsHomeCard extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 5,
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: c.subtleFillStrong,
                   valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFF34D399)),
+                      AlwaysStoppedAnimation<Color>(c.successFg),
                 ),
               ),
               const SizedBox(height: 10),
@@ -184,6 +182,7 @@ class _SupplementRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final stats = ref.watch(taskConsistencyStatsProvider(task.id)).valueOrNull;
     final subtitleParts = <String>[];
     if (task.dose != null && task.dose!.trim().isNotEmpty) {
@@ -216,13 +215,13 @@ class _SupplementRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: isDone
-              ? const Color(0xFF34D399).withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.04),
+              ? c.successFg.withValues(alpha: 0.08)
+              : c.subtleFill,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
             color: isDone
-                ? const Color(0xFF34D399).withValues(alpha: 0.28)
-                : Colors.white.withValues(alpha: 0.07),
+                ? c.successFg.withValues(alpha: 0.28)
+                : c.subtleFill,
           ),
         ),
         child: Row(
@@ -233,16 +232,16 @@ class _SupplementRow extends ConsumerWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDone ? const Color(0xFF34D399) : Colors.transparent,
+                color: isDone ? c.successFg : Colors.transparent,
                 border: Border.all(
                   color: isDone
-                      ? const Color(0xFF34D399)
-                      : Colors.white.withValues(alpha: 0.30),
+                      ? c.successFg
+                      : c.inkSubtle,
                   width: 2,
                 ),
               ),
               child: isDone
-                  ? const Icon(Icons.check, size: 14, color: Color(0xFF052E16))
+                  ? const Icon(Icons.check, size: 14, color: Colors.white)
                   : null,
             ),
             const SizedBox(width: 10),
@@ -258,10 +257,10 @@ class _SupplementRow extends ConsumerWidget {
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: isDone
-                          ? Colors.white.withValues(alpha: 0.45)
+                          ? c.inkMuted
                           : Colors.white,
                       decoration: isDone ? TextDecoration.lineThrough : null,
-                      decorationColor: Colors.white.withValues(alpha: 0.35),
+                      decorationColor: c.inkSubtle,
                     ),
                   ),
                   if (subtitleParts.isNotEmpty)
@@ -271,7 +270,7 @@ class _SupplementRow extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10.5,
-                        color: Colors.white.withValues(alpha: 0.48),
+                        color: c.inkMuted,
                       ),
                     ),
                 ],
@@ -283,7 +282,7 @@ class _SupplementRow extends ConsumerWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: c.subtleFill,
                   borderRadius: BorderRadius.circular(7),
                 ),
                 child: Text(
@@ -291,7 +290,7 @@ class _SupplementRow extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: c.inkSecondary,
                   ),
                 ),
               ),
@@ -304,13 +303,13 @@ class _SupplementRow extends ConsumerWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: c.subtleFill,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   Icons.bar_chart_rounded,
                   size: 16,
-                  color: Colors.white.withValues(alpha: 0.7),
+                  color: c.inkSecondary,
                 ),
               ),
             ),
@@ -322,9 +321,10 @@ class _SupplementRow extends ConsumerWidget {
 }
 
 void showSupplementConsistencySheet(BuildContext context, DailyTask task) {
+    final c = context.colors;
   showModalBottomSheet<void>(
     context: context,
-    backgroundColor: const Color(0xFF141828),
+    backgroundColor: c.modalBg,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
@@ -340,6 +340,7 @@ class _SupplementConsistencySheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final statsAsync = ref.watch(taskConsistencyStatsProvider(task.id));
     final stats = statsAsync.valueOrNull;
 
@@ -370,7 +371,7 @@ class _SupplementConsistencySheet extends ConsumerWidget {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: c.inkSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -394,7 +395,7 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                         metaParts.join(' · '),
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.55),
+                          color: c.inkMuted,
                         ),
                       ),
                   ],
@@ -419,19 +420,19 @@ class _SupplementConsistencySheet extends ConsumerWidget {
               _StatTile(
                 label: 'STREAK',
                 value: '$streak day${streak == 1 ? '' : 's'}',
-                color: const Color(0xFF34D399),
+                color: c.successFg,
               ),
               const SizedBox(width: 8),
               _StatTile(
                 label: 'LAST 7D',
                 value: '$last7 / 7',
-                color: const Color(0xFF38BDF8),
+                color: c.accentInk,
               ),
               const SizedBox(width: 8),
               _StatTile(
                 label: '30-DAY',
                 value: '$pct30%',
-                color: const Color(0xFFFBBF24),
+                color: c.warningFg,
               ),
             ],
           ),
@@ -446,7 +447,7 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.9,
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: c.inkMuted,
                 ),
               ),
               const Spacer(),
@@ -454,7 +455,7 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                 'Tap any day to edit',
                 style: TextStyle(
                   fontSize: 10.5,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: c.inkMuted,
                 ),
               ),
             ],
@@ -489,16 +490,16 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           color: hit
-                              ? const Color(0xFF34D399).withValues(alpha: 0.18)
-                              : Colors.white.withValues(alpha: 0.04),
+                              ? c.successFg.withValues(alpha: 0.18)
+                              : c.subtleFill,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: isToday
-                                ? const Color(0xFF38BDF8)
+                                ? c.accentInk
                                 : hit
-                                    ? const Color(0xFF34D399)
+                                    ? c.successFg
                                         .withValues(alpha: 0.45)
-                                    : Colors.white.withValues(alpha: 0.08),
+                                    : c.subtleFillStrong,
                             width: isToday ? 1.5 : 1.0,
                           ),
                         ),
@@ -510,10 +511,10 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
                                 color: isFuture
-                                    ? Colors.white.withValues(alpha: 0.22)
+                                    ? c.inkSubtle
                                     : hit
-                                        ? const Color(0xFF34D399)
-                                        : Colors.white.withValues(alpha: 0.65),
+                                        ? c.successFg
+                                        : c.inkSecondary,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -523,10 +524,10 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
                                 color: isFuture
-                                    ? Colors.white.withValues(alpha: 0.15)
+                                    ? c.subtleFillStrong
                                     : hit
-                                        ? const Color(0xFF34D399)
-                                        : Colors.white.withValues(alpha: 0.35),
+                                        ? c.successFg
+                                        : c.inkSubtle,
                               ),
                             ),
                           ],
@@ -544,9 +545,9 @@ class _SupplementConsistencySheet extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: c.subtleFill,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+              border: Border.all(color: c.subtleFill),
             ),
             child: Column(
               children: [
@@ -560,10 +561,10 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                     ),
                     Text(
                       '$last30 / 30 days',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF34D399),
+                        color: c.successFg,
                       ),
                     ),
                   ],
@@ -574,9 +575,9 @@ class _SupplementConsistencySheet extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: (last30 / 30.0).clamp(0.0, 1.0),
                     minHeight: 7,
-                    backgroundColor: Colors.white.withValues(alpha: 0.08),
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                        Color(0xFF34D399)),
+                    backgroundColor: c.subtleFillStrong,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                        c.successFg),
                   ),
                 ),
               ],
@@ -600,13 +601,14 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: c.subtleFill,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: c.subtleFillStrong),
         ),
         child: Column(
           children: [
@@ -616,7 +618,7 @@ class _StatTile extends StatelessWidget {
                 fontSize: 9,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.7,
-                color: Colors.white.withValues(alpha: 0.5),
+                color: c.inkMuted,
               ),
             ),
             const SizedBox(height: 3),

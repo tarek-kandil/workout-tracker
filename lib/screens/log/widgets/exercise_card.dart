@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../database/app_database.dart';
 import '../../../models/exercise_tracking_mode.dart';
 import '../../../models/next_wod_result.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/rir_conversion.dart';
 import '../models/session_models.dart';
 import '../session_formatters.dart';
@@ -93,16 +94,17 @@ class ExerciseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final te = entry.templateExercise;
     final isTimed = entry.exercise.isTimed;
-    final accent = Theme.of(context).colorScheme.primary;
+    final c = context.colors;
+    final accent = c.accent;
     final isActive = cardState == CardState.active;
     final isDone = cardState == CardState.completed;
 
     final borderColor = isActive
         ? accent.withValues(alpha: 0.6)
-        : isDone ? Colors.green.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.08);
+        : isDone ? c.successBorder : c.subtleBorder;
     final bgColor = isActive
         ? accent.withValues(alpha: 0.09)
-        : isDone ? Colors.green.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.03);
+        : isDone ? c.successBg.withValues(alpha: 0.3) : c.subtleFill;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 280),
@@ -127,7 +129,7 @@ class ExerciseCard extends StatelessWidget {
               Text(
                 isTimed ? '${te.targetSets} sets · ${fmtSec(te.repRangeMin)}'
                         : '${te.targetSets} sets · ${te.repRangeMin}–${te.repRangeMax} reps',
-                style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.45)),
+                style: TextStyle(fontSize: 11, color: c.inkMuted),
               ),
             ])),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -143,16 +145,16 @@ class ExerciseCard extends StatelessWidget {
                       style: IconButton.styleFrom(
                         minimumSize: const Size(32, 32),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        foregroundColor: const Color(0xFFFBBF24),
-                        backgroundColor: const Color(0xFFFBBF24).withValues(alpha: 0.14),
+                        foregroundColor: c.warningFg,
+                        backgroundColor: c.warningBg,
                       ),
                     ),
                   if (dragIndex != null)
                     ReorderableDragStartListener(
                       index: dragIndex!,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                        child: Icon(Icons.drag_handle, size: 20, color: Colors.white24),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                        child: Icon(Icons.drag_handle, size: 20, color: c.inkSubtle),
                       ),
                     ),
                   IconButton(
@@ -162,7 +164,7 @@ class ExerciseCard extends StatelessWidget {
                     style: IconButton.styleFrom(
                       minimumSize: const Size(32, 32),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: Colors.white38,
+                      foregroundColor: c.inkSubtle,
                     ),
                   ),
                 ],
@@ -187,7 +189,7 @@ class ExerciseCard extends StatelessWidget {
               children: [
                 Text(
                   'Set ${currentSetIdx + 1} / ${te.targetSets}',
-                  style: TextStyle(fontSize: 8, color: Colors.white.withValues(alpha: 0.3)),
+                  style: TextStyle(fontSize: 8, color: c.inkSubtle),
                 ),
                 RirPill(
                   rir: effectiveRir(te.targetRir, te.targetRpe)!,
@@ -292,16 +294,18 @@ class _CoachingNotePopoverState extends State<_CoachingNotePopover> {
     final top = widget.anchorBottom + 8;
     final caretX = (widget.anchor.dx - left - 6).clamp(14.0, width - 26);
 
-    const gold = Color(0xFFFBBF24);
-    const surfaceTop = Color(0xFF332811);
-    const surfaceBottom = Color(0xFF1F190C);
-    const noteTextColor = Color(0xFFFEF3C7);
+    final cc = context.colors;
+    final dark = cc.isDark;
+    final gold = dark ? const Color(0xFFFBBF24) : cc.warningFg;
+    final surfaceTop = dark ? const Color(0xFF332811) : const Color(0xFFFFF7E0);
+    final surfaceBottom = dark ? const Color(0xFF1F190C) : const Color(0xFFFEF0C7);
+    final noteTextColor = dark ? const Color(0xFFFEF3C7) : const Color(0xFF78350F);
 
     final card = Container(
       constraints: BoxConstraints(maxHeight: screen.height * 0.4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [surfaceTop, surfaceBottom],
@@ -319,7 +323,7 @@ class _CoachingNotePopoverState extends State<_CoachingNotePopover> {
             offset: const Offset(0, 6),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
+            color: Colors.black.withValues(alpha: dark ? 0.45 : 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -329,8 +333,8 @@ class _CoachingNotePopoverState extends State<_CoachingNotePopover> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 1, right: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 1, right: 8),
               child: Icon(
                 Icons.lightbulb_outline_rounded,
                 size: 16,
@@ -340,7 +344,7 @@ class _CoachingNotePopoverState extends State<_CoachingNotePopover> {
             Expanded(
               child: Text(
                 widget.note,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 1.45,
                   fontWeight: FontWeight.w600,

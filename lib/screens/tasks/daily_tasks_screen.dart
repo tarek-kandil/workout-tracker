@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ class DailyTasksScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final tasksAsync = ref.watch(dailyTasksProvider);
     final completionsAsync = ref.watch(todayCompletionsProvider);
 
@@ -41,19 +43,19 @@ class DailyTasksScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.medication_outlined,
-                      size: 64, color: Colors.white.withValues(alpha: 0.3)),
+                      size: 64, color: c.inkSubtle),
                   const SizedBox(height: 16),
                   Text(
                     'No supplements yet',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: c.inkMuted,
                         ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Tap "Add Supplement" to build your daily stack.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.25),
+                          color: c.inkSubtle,
                         ),
                   ),
                 ],
@@ -322,7 +324,7 @@ class _TaskDialogState extends ConsumerState<_TaskDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = context.colors;
 
     return AlertDialog(
       title: Text(_isEditing ? 'Edit Supplement' : 'Add Supplement'),
@@ -350,7 +352,7 @@ class _TaskDialogState extends ConsumerState<_TaskDialog> {
           ),
           const SizedBox(height: 14),
           Text('Timing', style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: scheme.onSurface.withValues(alpha: 0.6),
+            color: c.inkMuted,
           )),
           const SizedBox(height: 8),
           Wrap(
@@ -414,11 +416,12 @@ class _TaskTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final theme = Theme.of(context);
-    final dimmed = theme.colorScheme.onSurface.withValues(alpha: 0.38);
+    final dimmed = c.inkSubtle;
     final consistency = ref.watch(taskConsistencyProvider(task.id)).valueOrNull;
 
-    final accentColor = isCompleted ? Colors.green : theme.colorScheme.primary;
+    final accentColor = isCompleted ? c.successFg : theme.colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: LiquidGlassContainer(
@@ -429,7 +432,7 @@ class _TaskTile extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(
               left: BorderSide(
-                color: task.isEnabled ? accentColor : Colors.amber,
+                color: task.isEnabled ? accentColor : c.warningFg,
                 width: 4,
               ),
             ),
@@ -498,12 +501,12 @@ class _TaskTile extends ConsumerWidget {
 
   Widget? _buildSubtitle(
       BuildContext context, ThemeData theme, (int, int)? consistency) {
-    final cs = theme.colorScheme;
+    final c = context.colors;
     final parts = <String>[];
 
     if (!task.isEnabled) {
       return Text('Paused',
-          style: theme.textTheme.bodySmall?.copyWith(color: Colors.amber));
+          style: theme.textTheme.bodySmall?.copyWith(color: c.warningFg));
     }
     if (task.reminderHour != null && task.reminderMinute != null) {
       parts.add(NotificationService.formatReminderSchedule(
@@ -522,7 +525,7 @@ class _TaskTile extends ConsumerWidget {
     return Text(
       parts.join('  ·  '),
       style: theme.textTheme.bodySmall
-          ?.copyWith(color: cs.onSurface.withValues(alpha: 0.5)),
+          ?.copyWith(color: c.inkMuted),
     );
   }
 }
@@ -537,6 +540,7 @@ class _TaskIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GestureDetector(
       onTap: task.isEnabled ? () => onToggle(!isCompleted) : null,
       child: AnimatedContainer(
@@ -545,16 +549,16 @@ class _TaskIconBadge extends StatelessWidget {
         height: 24,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isCompleted ? const Color(0xFF34D399) : Colors.transparent,
+          color: isCompleted ? c.successFg : Colors.transparent,
           border: Border.all(
             color: isCompleted
-                ? const Color(0xFF34D399)
-                : Colors.white.withValues(alpha: 0.30),
+                ? c.successFg
+                : c.inkSubtle,
             width: 2,
           ),
         ),
         child: isCompleted
-            ? const Icon(Icons.check, size: 15, color: Color(0xFF052E16))
+            ? const Icon(Icons.check, size: 15, color: Colors.white)
             : null,
       ),
     );
@@ -569,6 +573,7 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 8),
       child: Row(
@@ -586,7 +591,7 @@ class _SectionHeader extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: c.inkMuted,
                   letterSpacing: 1.2,
                 ),
           ),

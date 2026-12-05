@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/exercise_muscle_seed.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/constants.dart';
 
 /// Muscle + role assignment picker (design.md §5.3). Lets the athlete pick
@@ -122,6 +123,7 @@ class _MuscleAssignmentSheetState extends State<_MuscleAssignmentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final cs = Theme.of(context).colorScheme;
     return DraggableScrollableSheet(
       initialChildSize: 0.82,
@@ -136,7 +138,7 @@ class _MuscleAssignmentSheetState extends State<_MuscleAssignmentSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: c.inkSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -280,6 +282,7 @@ class _SelectedSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -291,7 +294,7 @@ class _SelectedSummary extends StatelessWidget {
           _RemovablePill(
             label: 'Primary · $primary',
             icon: Icons.adjust_rounded,
-            color: const Color(0xFF818CF8),
+            color: c.accentInk,
             onRemove: onRemovePrimary,
           ),
         if (secondary.isEmpty)
@@ -307,7 +310,7 @@ class _SelectedSummary extends StatelessWidget {
             _RemovablePill(
               label: m,
               icon: Icons.circle_outlined,
-              color: Colors.white.withValues(alpha: 0.7),
+              color: c.inkSecondary,
               onRemove: () => onRemoveSecondary(m),
             ),
       ],
@@ -321,18 +324,19 @@ class _DashedPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: Colors.white.withValues(alpha: 0.3), style: BorderStyle.solid),
+            color: c.inkSubtle, style: BorderStyle.solid),
       ),
       child: Text(label,
           style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.6))),
+              color: c.inkMuted)),
     );
   }
 }
@@ -434,21 +438,22 @@ class _RoleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final disabled = onTap == null;
-    final color = selected ? const Color(0xFF818CF8) : Colors.white;
+    final color = selected ? c.accentInk : c.inkPrimary;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFF818CF8).withValues(alpha: 0.2)
-              : Colors.white.withValues(alpha: 0.05),
+              ? c.accentBg
+              : c.subtleFill,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: selected
-                ? const Color(0xFF818CF8).withValues(alpha: 0.5)
-                : Colors.white.withValues(alpha: 0.12),
+                ? c.accentBorder
+                : c.subtleBorder,
           ),
         ),
         child: Text(
